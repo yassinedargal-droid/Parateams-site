@@ -8767,7 +8767,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
   const SUB_TABLE = 'product_submissions';
   const K_EXCEL = 'pt_np_excel_queue_v1';
   const XLSX_SRC = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-  const NP = { remote: [], loadState: 'idle', loadError: '', local: readLocal(), defaultStock: 999 };
+  const NP = { remote: [], loadState: 'idle', loadError: '', local: readLocal(), defaultStock: 999, code: null, codeState: 'idle' };
 
   function readLocal() { try { const r = JSON.parse(localStorage.getItem(K_EXCEL) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
   function saveLocal() { try { localStorage.setItem(K_EXCEL, JSON.stringify(NP.local)); } catch (e) { /* quota */ } }
@@ -8798,7 +8798,32 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
     return bestScore >= 0.75 ? best : null;
   }
 
+  async function fetchStaffCode() {
+    const sb = sbc(); if (!sb) return;
+    const { data, error } = await sb.rpc('pt_staff_code_get');
+    if (error) { NP.codeState = /function|PGRST202|42883/i.test((error.message || '') + (error.code || '')) ? 'nosql' : 'error'; }
+    else { NP.code = data || ''; NP.codeState = 'ok'; }
+    render();
+  }
+  window.ptNpChangeCode = async () => {
+    const v = prompt("Nouveau code équipe (au moins 4 chiffres ou lettres).\nL'ancien code ne marchera plus : les filles devront appuyer sur « Changer » et taper le nouveau.", '');
+    if (v == null) return;
+    const code = v.trim();
+    if (code.length < 4) { showToast('⚠️ Code trop court (4 caractères minimum).'); return; }
+    const sb = sbc(); if (!sb) return;
+    const { data, error } = await sb.rpc('pt_staff_code_set', { new_code: code });
+    if (error) { showToast('⚠️ ' + (error.message || 'Changement impossible')); return; }
+    NP.code = data || code; render();
+    showToast('🔑 Nouveau code équipe : ' + NP.code + ' — envoyez-le aux filles.');
+  };
+  window.ptNpShareCode = () => {
+    const url = (typeof getSiteOrigin === 'function' ? getSiteOrigin() : location.origin) + '/equipe.html';
+    const msg = `Salam 👋 Pour ajouter les produits de la para sur le site :\n👉 ${url}\nLa première fois, écris ton prénom et le code : ${NP.code}`;
+    try { navigator.clipboard.writeText(msg).then(() => showToast('📋 Message copié : collez-le sur WhatsApp.')); } catch (e) { prompt('Copiez ce message :', msg); }
+  };
+
   async function fetchSubs() {
+    fetchStaffCode();
     const sb = sbc();
     if (!sb) { NP.loadState = 'error'; NP.loadError = 'Supabase indisponible.'; render(); return; }
     NP.loadState = 'loading'; render();
@@ -8842,6 +8867,17 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
           <span class="font-bold text-sage-900">📱 Lien pour l'équipe :</span>
           <a href="${esc(equipeUrl)}" target="_blank" rel="noopener" class="underline text-sage-700 font-bold break-all">${esc(equipeUrl)}</a>
           <button onclick="ptNpCopyLink('${esc(equipeUrl)}')" class="ml-auto px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold cursor-pointer">Copier</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <span class="font-bold text-amber-950">🔑 Code équipe :</span>
+          ${NP.codeState === 'ok' ? `<span class="font-mono font-extrabold text-base tracking-widest text-slate-900 bg-white border border-amber-200 rounded-lg px-2.5 py-0.5">${esc(NP.code || '—')}</span>
+            <span class="text-[11px] text-amber-900">à taper par les filles la 1re fois sur la page équipe</span>
+            <span class="ml-auto flex gap-2">
+              <button onclick="ptNpShareCode()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold cursor-pointer">📋 Copier le message WhatsApp</button>
+              <button onclick="ptNpChangeCode()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold cursor-pointer">✏️ Changer le code</button>
+            </span>`
+          : NP.codeState === 'nosql' ? `<span class="text-amber-900">Code non affiché. Pour l'afficher et le changer ici, lancez une fois le script <b>parateams-code-equipe.sql</b> dans <a class="underline font-bold" href="https://supabase.com/dashboard/project/cnovkkilcvobthwjjkvr/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>.</span>`
+          : NP.codeState === 'error' ? '<span class="text-coral-600">Code illisible (connexion admin requise).</span>' : '<span class="text-slate-500">Chargement…</span>'}
         </div>
         <p class="text-[11px] text-slate-500">${state}</p>
         <p class="text-[11px] text-slate-500">Excel : colonnes <b>Libellé</b> + <b>PPH / Prix</b> (prix de vente) + <b>PPC</b> (prix avant remise, facultatif). La marque = titre de la feuille. Les produits importés sont « Disponibles ».</p>
