@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /equipe.html
+
 Sitemap: https://www.parateams.com/sitemap.xml
