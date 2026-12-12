@@ -2463,6 +2463,9 @@
                     <button onclick="switchCmsTab('bulk')" data-cmstab="bulk" class="cms-tab-btn px-4 py-2 rounded-xl bg-amber-100 text-amber-950 hover:bg-amber-200 text-xs sm:text-sm font-extrabold whitespace-nowrap cursor-pointer bg-slate-100 text-slate-700">
                         ⚡ Import en Masse &amp; Extraction Web
                     </button>
+                    <button onclick="switchCmsTab('newprod')" data-cmstab="newprod" class="cms-tab-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+                        🆕 Nouveaux produits<span id="cmsTabNewProdCount" class="hidden ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-[#0D1310] text-[10px] font-extrabold">0</span>
+                    </button>
                     <button onclick="switchCmsTab('slides')" data-cmstab="slides" class="cms-tab-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
                         🖼️ Carrousel / Bannières (<span id="cmsTabSlideCount">4</span>)
                     </button>
@@ -8476,6 +8479,11 @@ La Roche-Posay | Cicaplast Baume B5+ 100ml | 179 | | Corps &amp; Hygiène | http
                 </div>
 
                 <!-- ONGLET 2 : CARROUSEL / BANNIÈRES HERO -->
+                <!-- ONGLET : NOUVEAUX PRODUITS (équipe + import Excel) -->
+                <div id="cmsPanel-newprod" class="cms-panel hidden space-y-4">
+                    <div id="cmsNewProductsBox" class="space-y-4"></div>
+                </div>
+
                 <div id="cmsPanel-slides" class="cms-panel hidden space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200">
                         <div>
@@ -9105,11 +9113,32 @@ Patente : ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text
         }
 
         // Chargement initial sécurisé des données
+        function ptIsCmsOwnerDevice() {
+            try {
+                if (localStorage.getItem('parateams_cms_owner') === '1') return true;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!/^sb-.*-auth-token$/.test(k)) continue;
+                    const t = JSON.parse(localStorage.getItem(k) || 'null');
+                    const email = t && (t.user || (t.currentSession && t.currentSession.user) || {}).email;
+                    if (email && email.toLowerCase() === 'yassinedargal@gmail.com') { localStorage.setItem('parateams_cms_owner', '1'); return true; }
+                }
+            } catch (e) { /* ignore */ }
+            return false;
+        }
+
         function loadSiteData() {
             const rawDefault = document.getElementById('parateams-site-data').textContent;
             const defaultData = JSON.parse(rawDefault);
             try {
-                const saved = localStorage.getItem(CMS_STORAGE_KEY);
+                let saved = localStorage.getItem(CMS_STORAGE_KEY);
+                // Copie locale du catalogue : réservée à l'appareil de l'admin. Les clients qui avaient commandé
+                // gardaient une copie figée (plus de nouveaux produits/prix) : on la met de côté.
+                if (saved && !ptIsCmsOwnerDevice()) {
+                    try { localStorage.setItem(CMS_STORAGE_KEY + '_ancienne_copie', saved); } catch (e) { /* quota */ }
+                    localStorage.removeItem(CMS_STORAGE_KEY);
+                    saved = null;
+                }
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     document.getElementById('cmsPreviewBanner').classList.remove('hidden');
@@ -9268,7 +9297,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
             return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + urls.map(u => `  <url><loc>${escapeHtmlAttr(u)}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n';
         }
-        function buildRobotsTxt() { return `User-agent: *\nAllow: /\n\nSitemap: ${getSiteOrigin()}/sitemap.xml\n`; }
+        function buildRobotsTxt() { return `User-agent: *\nAllow: /\nDisallow: /equipe.html\n\nSitemap: ${getSiteOrigin()}/sitemap.xml\n`; }
 
         function shareProduct(productId) {
             const prod = SITE_DATA.products.find(x => x.id === productId);
@@ -12226,9 +12255,9 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 }
             });
             state.cart = [];
-            saveCmsToLocalPreview(true);
-            // Le bandeau "Mode Aperçu CMS" ne doit pas apparaître chez un client
-            if (!isCmsAuthenticated) document.getElementById('cmsPreviewBanner').classList.add('hidden');
+            // Seul l'admin enregistre le catalogue en local (sinon le client garderait une copie figée :
+            // plus jamais de nouveaux produits ni de nouveaux prix sur son téléphone)
+            if (isCmsAuthenticated) saveCmsToLocalPreview(true);
             updateCartBadge();
             updateDeliverySimulator(state.selectedCity);
             state.checkoutStep = 'success';
@@ -12607,6 +12636,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
 
         function cmsEnterDashboard(welcome) {
             isCmsAuthenticated = true;
+            try { localStorage.setItem('parateams_cms_owner', '1'); } catch (e) { /* ignore */ }
             if (CATALOGUE_STATE !== 'ok') { showToast("Chargement du catalogue complet…"); loadCatalogueRest(); }
             showCmsScreen('dashboard');
             refreshAllCmsPanels();
@@ -14731,6 +14761,306 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
     </div>
   </div>
 </div>
+<script>
+/* =====================================================================
+   NOUVEAUX PRODUITS : envois de l'équipe (page /equipe.html) + import Excel
+   Rien n'apparaît sur le site avant validation par l'admin dans ce panneau.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const SUB_TABLE = 'product_submissions';
+  const K_EXCEL = 'pt_np_excel_queue_v1';
+  const XLSX_SRC = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  const NP = { remote: [], loadState: 'idle', loadError: '', local: readLocal(), defaultStock: 5 };
+
+  function readLocal() { try { const r = JSON.parse(localStorage.getItem(K_EXCEL) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function saveLocal() { try { localStorage.setItem(K_EXCEL, JSON.stringify(NP.local)); } catch (e) { /* quota */ } }
+  const esc = t => (typeof escapeHtmlAttr === 'function' ? escapeHtmlAttr(t == null ? '' : String(t)) : String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const sbc = () => (typeof getSb === 'function' ? getSb() : null);
+
+  function allItems() {
+    return [
+      ...NP.remote.map(r => ({ key: 'r' + r.id, src: 'equipe', dbId: r.id, brand: r.brand || '', name: r.name || '', price: Number(r.price) || 0,
+        oldPrice: r.old_price ? Number(r.old_price) : null, stock: r.stock == null ? 1 : Number(r.stock), category: r.category || '',
+        imageUrl: r.image_url || '', addedBy: r.added_by || '', note: r.note || '', date: r.created_at })),
+      ...NP.local
+    ];
+  }
+
+  // Doublon probable : mêmes mots (marque + nom) qu'un produit déjà au catalogue
+  function findSimilar(it) {
+    const words = new Set(norm(it.brand + ' ' + it.name).split(' ').filter(w => w.length > 1));
+    if (words.size < 2) return null;
+    let best = null, bestScore = 0;
+    for (const p of SITE_DATA.products) {
+      const pw = new Set(norm(p.brand + ' ' + p.name).split(' ').filter(w => w.length > 1));
+      let inter = 0; words.forEach(w => { if (pw.has(w)) inter++; });
+      const score = inter / Math.max(words.size, pw.size);
+      if (score > bestScore) { bestScore = score; best = p; }
+    }
+    return bestScore >= 0.75 ? best : null;
+  }
+
+  async function fetchSubs() {
+    const sb = sbc();
+    if (!sb) { NP.loadState = 'error'; NP.loadError = 'Supabase indisponible.'; render(); return; }
+    NP.loadState = 'loading'; render();
+    const { data, error } = await sb.from(SUB_TABLE).select('*').eq('status', 'en_attente').order('created_at', { ascending: true });
+    if (error) {
+      NP.loadState = 'error';
+      const m = (error.message || '') + ' ' + (error.code || '');
+      NP.loadError = /relation|PGRST205|42P01/i.test(m) ? "La table « product_submissions » n'existe pas encore : exécutez le script SQL « parateams-equipe-produits.sql » dans Supabase." : (typeof sbErrMsg === 'function' ? sbErrMsg(error) : m);
+    } else { NP.remote = data || []; NP.loadState = 'ok'; }
+    render();
+  }
+
+  function rayonOptions(sel) {
+    return STANDARD_PARATEAMS_RAYONS.filter(r => !r.isBudget).map(r => `<option value="${esc(r.name)}" ${r.name === sel ? 'selected' : ''}>${r.icon} ${esc(r.name)}</option>`).join('');
+  }
+
+  function render() {
+    const box = document.getElementById('cmsNewProductsBox');
+    const items = allItems();
+    const cnt = document.getElementById('cmsTabNewProdCount');
+    if (cnt) { cnt.textContent = items.length; cnt.classList.toggle('hidden', !items.length); }
+    if (!box) return;
+    const state = NP.loadState === 'loading' ? '⏳ Chargement des envois de l\'équipe…'
+      : NP.loadState === 'error' ? '⚠️ ' + esc(NP.loadError)
+      : NP.loadState === 'ok' ? `🟢 ${NP.remote.length} envoi(s) de l'équipe · ${NP.local.length} ligne(s) Excel` : '';
+    const equipeUrl = (typeof getSiteOrigin === 'function' ? getSiteOrigin() : location.origin) + '/equipe.html';
+    let html = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900">🆕 Nouveaux produits à valider</h3>
+            <p class="text-xs text-slate-500 mt-1">Les produits envoyés par l'équipe (téléphone) ou importés depuis Excel arrivent ici. Vérifiez, corrigez si besoin, puis « Ajouter au site ». Pensez ensuite à <b>Publier</b> (onglet GitHub).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="ptNpRefresh()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">🔄 Actualiser</button>
+            <label class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">📥 Importer un fichier Excel
+              <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="ptNpImportExcel(this)"></label>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs bg-sage-50 border border-sage-200 rounded-xl p-3">
+          <span class="font-bold text-sage-900">📱 Lien pour l'équipe :</span>
+          <a href="${esc(equipeUrl)}" target="_blank" rel="noopener" class="underline text-sage-700 font-bold break-all">${esc(equipeUrl)}</a>
+          <button onclick="ptNpCopyLink('${esc(equipeUrl)}')" class="ml-auto px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold cursor-pointer">Copier</button>
+        </div>
+        <p class="text-[11px] text-slate-500">${state}</p>
+        <p class="text-[11px] text-slate-500">Excel : colonnes <b>Libellé</b> + <b>PPH / Prix</b> (prix de vente) + <b>PPC</b> (prix avant remise, facultatif) + <b>Stock</b> (facultatif). La marque = titre de la feuille. Stock par défaut si absent :
+          <input type="number" min="0" value="${NP.defaultStock}" onchange="ptNpSetDefaultStock(this.value)" class="w-16 px-2 py-1 border border-slate-200 rounded-lg text-xs"></p>
+      </div>`;
+    if (!items.length) {
+      html += `<div class="bg-white p-6 rounded-2xl border border-dashed border-slate-300 text-center text-sm text-slate-500">Aucun produit en attente. 🎉</div>`;
+    } else {
+      html += `<div class="flex flex-wrap items-center gap-2">
+          <button onclick="ptNpApproveAll()" class="px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-900 text-white text-sm font-extrabold cursor-pointer">✅ Tout ajouter au site (${items.length})</button>
+          ${NP.local.length ? `<button onclick="ptNpClearExcel()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">🗑️ Vider l'import Excel (${NP.local.length})</button>` : ''}
+        </div>`;
+      html += items.map(it => {
+        const sim = findSimilar(it);
+        const cat = it.category && STANDARD_PARATEAMS_RAYONS.some(r => r.name === it.category) ? it.category : autoDetectProductRayon({ name: it.name, brand: it.brand });
+        const priceWarn = it.oldPrice && it.oldPrice <= it.price ? '<p class="text-[11px] font-bold text-coral-600">⚠️ Le prix avant remise est inférieur au prix de vente.</p>' : '';
+        return `
+        <div class="bg-white p-4 rounded-2xl border ${sim ? 'border-amber-300' : 'border-slate-200'}" data-np="${esc(it.key)}">
+          <div class="flex gap-3">
+            <div class="w-24 h-24 shrink-0 rounded-xl bg-sage-50 border border-slate-100 flex items-center justify-center overflow-hidden">
+              ${it.imageUrl ? `<a href="${esc(it.imageUrl)}" target="_blank" rel="noopener"><img src="${esc(it.imageUrl)}" alt="" class="max-w-full max-h-full object-contain"></a>` : '<span class="text-[10px] text-slate-400 text-center px-1">Pas de photo</span>'}
+            </div>
+            <div class="flex-1 min-w-0 grid grid-cols-2 gap-2">
+              <input data-f="brand" value="${esc(it.brand)}" placeholder="Marque" class="col-span-2 sm:col-span-1 px-2.5 py-2 border border-slate-200 rounded-lg text-xs font-bold">
+              <select data-f="category" class="col-span-2 sm:col-span-1 px-2.5 py-2 border border-slate-200 rounded-lg text-xs">${rayonOptions(cat)}</select>
+              <input data-f="name" value="${esc(it.name)}" placeholder="Nom du produit" class="col-span-2 px-2.5 py-2 border border-slate-200 rounded-lg text-xs">
+              <label class="text-[10px] font-bold text-slate-500">Prix de vente (DH)<input data-f="price" type="number" value="${esc(it.price)}" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"></label>
+              <label class="text-[10px] font-bold text-slate-500">Prix barré (DH)<input data-f="oldPrice" type="number" value="${esc(it.oldPrice || '')}" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs"></label>
+              <label class="text-[10px] font-bold text-slate-500">Stock<input data-f="stock" type="number" min="0" value="${esc(it.stock)}" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs"></label>
+              <div class="text-[10px] text-slate-500 self-end">${it.src === 'equipe' ? `📱 ${esc(it.addedBy || 'Équipe')}` : `📥 Excel${it.sheet ? ' · ' + esc(it.sheet) : ''}`}${it.date ? ' · ' + new Date(it.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</div>
+            </div>
+          </div>
+          ${it.note ? `<p class="mt-2 text-xs bg-slate-50 rounded-lg p-2">💬 ${esc(it.note)}</p>` : ''}
+          ${priceWarn}
+          ${sim ? `<p class="mt-2 text-[11px] font-bold text-amber-800 bg-amber-50 rounded-lg p-2">⚠️ Existe peut-être déjà : ${esc(sim.brand)} — ${esc(sim.name)} (${esc(sim.price)} DH, réf. #${sim.id}). <button onclick="ptNpMergeInto('${esc(it.key)}', ${sim.id})" class="underline cursor-pointer">Mettre à jour ce produit à la place</button></p>` : ''}
+          <div class="mt-3 flex flex-wrap gap-2 justify-end">
+            <button onclick="ptNpReject('${esc(it.key)}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-coral-50 hover:text-coral-600 text-xs font-bold cursor-pointer">❌ Refuser</button>
+            <button onclick="ptNpApprove('${esc(it.key)}')" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-900 text-white text-xs font-extrabold cursor-pointer">✅ Ajouter au site</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    box.innerHTML = html;
+  }
+
+  // Lit les champs (éventuellement corrigés) d'une carte
+  function readCard(key) {
+    const it = allItems().find(x => x.key === key); if (!it) return null;
+    const card = document.querySelector(`[data-np="${CSS.escape(key)}"]`);
+    const v = f => { const el = card && card.querySelector(`[data-f="${f}"]`); return el ? el.value.trim() : ''; };
+    if (card) {
+      it.brand = v('brand'); it.name = v('name'); it.category = v('category');
+      it.price = Number(String(v('price')).replace(',', '.')) || 0;
+      const op = Number(String(v('oldPrice')).replace(',', '.')) || 0; it.oldPrice = op > it.price ? op : null;
+      it.stock = Math.max(0, Math.floor(Number(v('stock')) || 0));
+    }
+    return it;
+  }
+
+  function toProduct(it, id) {
+    const pct = it.oldPrice ? Math.round((1 - it.price / it.oldPrice) * 100) : 0;
+    const p = {
+      id, brand: it.brand || 'Parateams', name: it.name, category: normalizeCategoryName(it.category || autoDetectProductRayon({ name: it.name, brand: it.brand })),
+      concern: '', skinType: 'Tous types', benefit: 'Soin dermo-cosmétique',
+      price: Math.round(it.price * 100) / 100, oldPrice: it.oldPrice ? Math.round(it.oldPrice) : null,
+      badge: pct > 0 ? `-${pct}%` : 'Nouveau', badgeType: pct > 0 ? 'promo' : 'new', isNew: true,
+      volume: ((it.name || '').match(/(\d+(?:[.,]\d+)?)\s?(ml|g|cp|gélules?|comprimés?|capsules?)\b/i) || [''])[0],
+      color: '#5D9C2A', shape: 'bottle', imageUrl: it.imageUrl || '',
+      description: `${it.brand} — ${it.name}`, usage: 'Appliquer selon les recommandations de votre pharmacien Parateams.', ingredients: ''
+    };
+    return syncProductStockFields(p, it.stock);
+  }
+
+  async function markRemote(it, status, productId) {
+    if (it.src !== 'equipe') return;
+    const sb = sbc(); if (!sb) return;
+    const upd = { status }; if (productId) upd.product_id = productId;
+    const { error } = await sb.from(SUB_TABLE).update(upd).eq('id', it.dbId);
+    if (error) showToast('⚠️ Supabase : ' + (typeof sbErrMsg === 'function' ? sbErrMsg(error) : error.message));
+  }
+  function dropItem(it) {
+    if (it.src === 'equipe') NP.remote = NP.remote.filter(r => r.id !== it.dbId);
+    else { NP.local = NP.local.filter(x => x.key !== it.key); saveLocal(); }
+  }
+  function afterCatalogChange(n) {
+    saveCmsToLocalPreview(true);
+    try { refreshAllCmsPanels(); } catch (e) { console.warn(e); }
+    try { renderProducts(); } catch (e) { /* ignore */ }
+    render();
+    showToast(`✅ ${n} produit(s) ajouté(s). N'oubliez pas de publier (onglet GitHub).`);
+  }
+
+  function approveMany(keys) {
+    const list = keys.map(readCard).filter(Boolean);
+    const bad = list.find(it => !it.name || !(it.price > 0));
+    if (bad) { showToast(`⚠️ Nom ou prix manquant : « ${bad.name || bad.brand || '?'} »`); return; }
+    pushCmsUndoSnapshot();
+    let nextId = Math.max(0, ...SITE_DATA.products.map(p => p.id)) + 1;
+    const added = list.map(it => ({ it, p: toProduct(it, nextId++) }));
+    SITE_DATA.products = [...added.map(a => a.p), ...SITE_DATA.products];
+    added.forEach(({ it, p }) => { markRemote(it, 'valide', p.id); dropItem(it); });
+    afterCatalogChange(added.length);
+  }
+
+  window.ptNpApprove = key => approveMany([key]);
+  window.ptNpApproveAll = () => {
+    const n = allItems().length;
+    if (!confirm(`Ajouter les ${n} produits au site ? (Vous pourrez annuler avec ↶)`)) return;
+    approveMany(allItems().map(x => x.key));
+  };
+  window.ptNpReject = key => {
+    const it = allItems().find(x => x.key === key); if (!it) return;
+    if (!confirm(`Refuser « ${it.brand} ${it.name} » ?`)) return;
+    markRemote(it, 'refuse'); dropItem(it); render();
+  };
+  window.ptNpMergeInto = (key, productId) => {
+    const it = readCard(key); const p = SITE_DATA.products.find(x => x.id === productId);
+    if (!it || !p) return;
+    if (!confirm(`Mettre à jour « ${p.brand} ${p.name} » avec : prix ${it.price} DH, stock ${it.stock}${it.imageUrl ? ', nouvelle photo' : ''} ?`)) return;
+    pushCmsUndoSnapshot();
+    p.price = it.price; p.oldPrice = it.oldPrice || null;
+    const pct = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+    if (pct > 0) { p.badge = `-${pct}%`; p.badgeType = 'promo'; }
+    if (it.imageUrl) p.imageUrl = it.imageUrl;
+    syncProductStockFields(p, it.stock);
+    markRemote(it, 'valide', p.id); dropItem(it);
+    afterCatalogChange(1);
+  };
+  window.ptNpRefresh = () => fetchSubs();
+  window.ptNpSetDefaultStock = v => { NP.defaultStock = Math.max(0, Math.floor(Number(v) || 0)); };
+  window.ptNpClearExcel = () => { if (confirm('Retirer toutes les lignes importées depuis Excel ?')) { NP.local = []; saveLocal(); render(); } };
+  window.ptNpCopyLink = url => { try { navigator.clipboard.writeText(url).then(() => showToast('📋 Lien copié : envoyez-le à l\'équipe sur WhatsApp.')); } catch (e) { prompt('Copiez ce lien :', url); } };
+
+  // ---------- Import Excel (format des tableaux de l'équipe) ----------
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = XLSX_SRC;
+      s.onload = () => { s.remove(); res(window.XLSX); };            // retiré du DOM : n'est pas recopié lors de la publication
+      s.onerror = () => { s.remove(); rej(new Error('Lecteur Excel indisponible (connexion ?)')); };
+      document.head.appendChild(s);
+    });
+  }
+  const H_NAME = /libell|d[ée]signation|produit|article|^nom/i, H_PRICE = /^pph|prix\s*(de\s*)?vente|^prix|^pv\b|^prix1/i, H_OLD = /^ppc|^ppv|ancien|barr|avant/i, H_STOCK = /stock|qt[ée]|quantit/i;
+  function cleanName(name, brand) {
+    let n = String(name).replace(/\s+/g, ' ').trim();
+    const b = norm(brand);
+    if (b) {
+      const words = n.split(/\s+/);
+      const firstTwo = norm(words.slice(0, 2).join(' ')), first = norm(words[0]);
+      if (first === b || first.replace(/e$/, '') === b) n = words.slice(1).join(' ');
+      else if (firstTwo === b) n = words.slice(2).join(' ');
+      n = n.replace(/^[\s–—\-:|]+/, '');
+    }
+    return n || String(name).trim();
+  }
+  function parseWorkbook(wb, fileName) {
+    const out = [];
+    wb.SheetNames.forEach(sheetName => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: null });
+      const hIdx = rows.findIndex(r => r && r.some(c => typeof c === 'string' && H_NAME.test(c.trim())));
+      if (hIdx < 0) return;
+      const hdr = rows[hIdx].map(c => (c == null ? '' : String(c).trim()));
+      const iName = hdr.findIndex(c => H_NAME.test(c));
+      let iPrice = hdr.findIndex((c, i) => i !== iName && H_PRICE.test(c) && !H_OLD.test(c));
+      if (iPrice < 0) iPrice = iName + 1;
+      const iOld = hdr.findIndex((c, i) => i !== iPrice && H_OLD.test(c));
+      const iStock = hdr.findIndex(c => H_STOCK.test(c));
+      // Marque : la cellule seule au-dessus de l'en-tête (ex. « ACM »), sinon le nom de la feuille
+      let brand = '';
+      for (let r = hIdx - 1; r >= 0 && !brand; r--) { const cells = (rows[r] || []).filter(c => c != null && String(c).trim()); if (cells.length === 1) brand = String(cells[0]).trim(); }
+      brand = brand || sheetName.trim();
+      const brandNice = brand.length <= 4 ? brand.toUpperCase() : brand.charAt(0).toUpperCase() + brand.slice(1).toLowerCase();
+      for (let r = hIdx + 1; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const name = row[iName]; const price = Number(String(row[iPrice] == null ? '' : row[iPrice]).replace(',', '.'));
+        if (!name || typeof name !== 'string' || !(price > 0)) continue;
+        const old = iOld >= 0 ? Number(String(row[iOld] == null ? '' : row[iOld]).replace(',', '.')) : 0;
+        const stock = iStock >= 0 && row[iStock] != null && row[iStock] !== '' ? Math.max(0, Math.floor(Number(row[iStock]) || 0)) : NP.defaultStock;
+        out.push({ key: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), src: 'excel', sheet: sheetName, file: fileName,
+          brand: brandNice, name: cleanName(name, brand), price: Math.round(price * 100) / 100, oldPrice: old > price ? Math.round(old) : null,
+          stock, category: '', imageUrl: '', note: '', date: new Date().toISOString() });
+      }
+    });
+    return out;
+  }
+  window.ptNpImportExcel = async input => {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    try {
+      showToast('📥 Lecture du fichier…');
+      const X = await loadXlsx();
+      const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+      const items = parseWorkbook(wb, f.name);
+      if (!items.length) { showToast("Aucun produit trouvé : il faut une colonne « Libellé » et une colonne de prix."); return; }
+      const seen = new Set(allItems().map(x => norm(x.brand + ' ' + x.name)));
+      const fresh = items.filter(x => { const k = norm(x.brand + ' ' + x.name); if (seen.has(k)) return false; seen.add(k); return true; });
+      NP.local = NP.local.concat(fresh); saveLocal(); render();
+      showToast(`📥 ${fresh.length} produit(s) importé(s) — vérifiez puis « Tout ajouter au site ».`);
+    } catch (e) { showToast('⚠️ ' + (e.message || e)); }
+  };
+
+  // Ouverture de l'onglet => chargement des envois
+  const _switch = window.switchCmsTab;
+  if (typeof _switch === 'function') {
+    window.switchCmsTab = function (tab) { _switch(tab); if (tab === 'newprod') fetchSubs(); };
+  }
+  // Compteur dans l'onglet dès que l'admin est connecté (vérifié toutes les 2 min)
+  setInterval(() => { if (typeof isCmsAuthenticated !== 'undefined' && isCmsAuthenticated) fetchSubs(); }, 120000);
+  const _enter = window.cmsEnterDashboard;
+  if (typeof _enter === 'function') window.cmsEnterDashboard = function () { const r = _enter.apply(this, arguments); fetchSubs(); return r; };
+  render();
+})();
+</script>
+
 <script>
 (function(){
   const cv=document.getElementById('ptgCanvas'),cx=cv.getContext('2d'),W=360,H=520,$=id=>document.getElementById(id);
