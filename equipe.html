@@ -85,13 +85,14 @@
   <!-- Écran 2 : formulaire -->
   <section id="screenForm" class="hidden">
     <div class="card">
-      <p class="step"><b>1</b> Photo du produit</p>
+      <p class="step"><b>1</b> Photo du produit <span style="font-weight:600;font-size:12px;color:#64748b">(facultatif)</span></p>
       <label class="photo" id="photoBox" for="photoInput">
         <span class="big">📷</span>
         <span>Prendre la photo</span>
         <span style="font-size:12px;font-weight:600;color:#64748b">Produit bien de face, sur fond clair</span>
       </label>
       <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden">
+      <div class="hint">Pas le temps ? Laisse vide : la photo sera trouvée automatiquement sur internet.</div>
     </div>
 
     <div class="card">
@@ -155,7 +156,7 @@
 const SUPABASE_URL = 'https://cnovkkilcvobthwjjkvr.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNub3Zra2lsY3ZvYnRod2pqa3ZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjg5MDksImV4cCI6MjExMDYwNDkwOX0.5npbfQ_bXrjmuddfCLdbxL6PowNe9EaJ-1SA1JcviNY';
 const TABLE = 'product_submissions', BUCKET = 'produits';
-const RAYONS = [['Visage','✨'],['Solaires','☀️'],['Cheveux','💆‍♀️'],['Corps & Hygiène','🧴'],['Bucco-Dentaire','🦷'],['Bébé & Maman','🍼'],['Homme','🧔'],['Compléments & Santé','🌿'],['Packs & Coffrets','🎁'],['','🤷 Je ne sais pas']];
+const RAYONS = [['Solaires','☀️'],['Anti-taches','🌗'],['Anti-âge','⏳'],['Acné & Imperfections','🎯'],['Hydratation & Réparation','💧'],['Nettoyants','🫧'],['Corps & Hygiène','🧴'],['Cheveux','💆‍♀️'],['Compléments & Santé','🌿'],['Bébé & Maman','🍼'],['Bucco-Dentaire','🦷'],['Homme','🧔'],['Packs & Coffrets','🎁'],['','🤷 Je ne sais pas']];
 const BRANDS = ["A-Derma", "ABSOLUTE NEW YORK", "ACCESSOIRES", "ACM", "ACTI CEUTIC", "AMERICAN CREW", "ANIVAGENE", "APOLOGIE", "Avène", "AVÈNE EAU THERMALE", "AZTEC SECRET", "BABARIA", "BABE", "BABYLISS", "BAILLEUL", "BALEA", "BANILA CO", "BATISTE", "BEBECONFORT", "BETER", "BIGEN", "BIO12", "BIOCLIN", "Bioderma", "BIODERMA", "BIOKAP", "BIOKERA", "Biolane", "BIOR H", "BIORGA", "BIOSILK", "BIOSTOP", "BJORN AXEN", "BOUCLEME", "BRAUN", "BUMBLE & BUMBLE", "BYPHASSE", "BYS COSMETICS", "CAMALEON", "CAMOMILLA BLU", "CANTABRIA LABS", "CANTU", "CAPHAIR", "CAPIDERMA", "CAPILA", "CASPISELEN", "CATRICE", "CAUDALIE", "CEBELIA", "CECILIA", "CeraVe", "Cetaphil", "CHI", "CHRISTOPHE ROBIN", "CKS", "CLARINS", "CLINICEUTICA", "COFTAL", "COLOR WOW", "CRESCINA", "D-CAP", "DAEN", "DAVINES", "Daylong", "DCP", "DELAROM", "DENMAN", "DERMEDIC", "DESSANGE", "Dodie", "DR ALTHEA", "DR JART", "DR ORGANIC", "DR WIMA", "DR.FORHAIR", "DUCRAY", "Ducray", "ECO STYLE", "ECRINAL", "ELCEA", "ELEGANCE", "Elgydium", "ENEOMEY", "ERAYBA", "ETUDE HOUSE", "Eucerin", "EURO STIL", "EVOLUDERM", "Filorga", "FILORGA", "FINO", "FORCAPIL", "FORMES & FLAMMES", "FORTIPHANE", "GAMARDE", "GARNIER", "GEK", "GILBERT", "GIVENCHY", "GOLDEN ROSE", "GOODA", "GOT2B", "HACENDADO", "HAIRBURST", "HAIRSTIM", "HARTMANN", "HEI POA", "Heliocare", "HEMANI", "HERBATINT", "HYDRA", "ICE CREAM", "IDCINSTITUTE", "IKOO", "IMPERITY", "INEBRYA", "INECTO", "INSIGHT", "Isdin", "ISDIN", "ISISPHARMA", "ITALWAX", "ITEM", "JANEKE", "JANSSEN COSMETICS", "JENORIS", "JOHNSON'S", "K18", "KALINE", "KATIVA", "KERAGENE", "KERASTASE", "KETOPAN", "KEVIN MURPHY", "KISS", "KLERAL", "KLORANE", "Klorane", "KOKOSÖL", "KUORA", "L'OREAL", "L'OREAL PARIS", "L'OREAL PROFESSIONNEL", "LA ROCHE POSAY", "La Roche-Posay", "LCP", "LEA NATURE", "LES COULEURS DE JEANNE", "LES SECRETS DE LOLY", "LIERAC", "LORY", "LUXEOL", "MACADAMIA", "MADONNA", "MAELYS", "MAKE UP REVOLUTION", "MAMAJOO", "MARLY", "MARTIDERM", "MASSATO", "MATRIX", "MIELLE", "MILK SHAKE", "MIUTY", "MIXA", "MK PRO", "MOSER", "MUSTELA", "Mustela", "NATURE HAIRSALON", "NATURE REPUBLIC", "NATURTINT", "NELLY", "NEUTRADERM", "NEUTROGENA", "NEVA", "NIVEA", "Noreva", "NOVAHAIR", "NOVEX", "NOVEXPERT", "NUTRICAP", "Nuxe", "NUXE", "OFFERT", "OGX", "OLAPLEX", "OSRAH", "OXY", "OXYSKIN", "PALMAROSA SHOP", "PALMER'S", "PARACHUTE", "PEIGNE", "PENTAHAIR", "PHILIP MARTIN'S", "PHYTAMINE", "PHYTEMA", "PHYTO PARIS", "PHYTOCAPILL", "PILEA", "PLACENTA BE NATURAL", "PURESSENTIEL", "PURIADERM", "Q A", "RACINE VITA", "RATED GREEN", "REAL MACADAMIA", "REDONE", "REMINGTON", "REPADEX", "REVITALASH", "REVLON", "REVOX", "RICA", "ROSE MARIE", "ROSEBAIE", "ROWENTA", "SACHAJUAN", "SANEX", "SANTE BIO", "SEAPURI", "SENDO", "SENSILIS", "Sensilis", "SENSODYNE", "SEXYHAIR", "SHEA MOISTURE", "SHISEIDO", "SINNY", "SKALA", "SKINTECH", "SMIEL BEAUTY", "SORCIERE", "SVR", "TECHNI ART", "THE COSMETIC REPUBLIC", "THE KNOT DR", "THE MERCHANT OF VENICE", "THE ORDINARY", "Topicrem", "TRESEMME", "TRICOVEL", "TRIKARE", "TSUBAKI", "UNEX", "URBAN CARE", "Uriage", "URIAGE", "VALENTINO", "VALQUER", "VATIKA", "VERTUS PLUS", "Vichy", "VICHY", "VITALITY'S", "WELLA", "WELLA PROFESSIONALS", "WET BRUSH"];
 const K_USER = 'pt_equipe_user_v1', K_HIST = 'pt_equipe_hist_v1';
 const $ = id => document.getElementById(id);
@@ -239,17 +240,19 @@ async function send() {
   const price = parseFloat(String($('fPrice').value).replace(',', '.'));
   const oldP = parseFloat(String($('fOld').value).replace(',', '.'));
   const stock = Math.max(0, parseInt($('fStock').value, 10) || 0);
-  if (!photoBlob) return err('sendErr', '📷 Prends d\'abord la photo du produit (étape 1).');
   if (!brand) return err('sendErr', 'Écris la marque (étape 2).');
   if (name.length < 3) return err('sendErr', 'Écris le nom du produit (étape 2).');
   if (!(price > 0)) return err('sendErr', 'Écris le prix de vente (étape 3).');
   if (oldP && oldP <= price) return err('sendErr', 'Le prix avant remise doit être plus grand que le prix de vente.');
   const btn = $('sendBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Envoi en cours…';
   try {
-    const path = `equipe/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-    const up = await sb.storage.from(BUCKET).upload(path, photoBlob, { contentType: 'image/jpeg', upsert: false });
-    if (up.error) throw up.error;
-    const imageUrl = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    let imageUrl = null;
+    if (photoBlob) {
+      const path = `equipe/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const up = await sb.storage.from(BUCKET).upload(path, photoBlob, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      imageUrl = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    }
     const row = { brand, name, price, old_price: oldP > price ? oldP : null, stock, category: rayon || null,
                   image_url: imageUrl, note: $('fNote').value.trim() || null, added_by: user.name, staff_code: user.code };
     const { error } = await sb.from(TABLE).insert(row);
