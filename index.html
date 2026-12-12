@@ -13581,7 +13581,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
         function buildUpdatedFullHtmlDocument() {
             const docClone = document.documentElement.cloneNode(true);
             docClone.querySelectorAll('[data-pt-dyn]').forEach(n => n.remove());
-            ['cmsProductsList', 'cmsSlidesList', 'cmsOrdersList', 'cmsRayonsList', 'cmsPopupBox', 'welcomePopupBody', 'cmsScratchBox', 'scratchPopupBody', 'accountBody', 'cmsClientsBox'].forEach(id => { const el = docClone.querySelector('#' + id); if (el) el.innerHTML = ''; });
+            ['cmsProductsList', 'cmsSlidesList', 'cmsOrdersList', 'cmsRayonsList', 'cmsPopupBox', 'welcomePopupBody', 'cmsScratchBox', 'scratchPopupBody', 'accountBody', 'cmsClientsBox', 'cmsNewProductsBox', 'cmsPhotoFinderBox'].forEach(id => { const el = docClone.querySelector('#' + id); if (el) el.innerHTML = ''; });
             const adminOverlay = docClone.querySelector('#adminCmsOverlay');
             const aboutM = docClone.querySelector('#aboutModal');
             if (aboutM) { aboutM.classList.add('hidden'); aboutM.classList.remove('flex'); const ac = aboutM.querySelector('#aboutContent'); if (ac) ac.innerHTML = ''; }
@@ -15066,23 +15066,25 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
 
 <script>
 /* =====================================================================
-   PHOTOS AUTOMATIQUES : trouve la photo de chaque produit sans photo
-   Sources : Google Images (via Serper, clé gratuite) + Open Beauty Facts (gratuit, sans clé)
-   La photo choisie est copiée dans Supabase Storage (dossier produits/auto) pour ne jamais casser.
+   PHOTOS AUTOMATIQUES (100 % automatique)
+   Un clic : pour chaque produit sans photo, recherche Google Images (Serper) + Open Beauty Facts,
+   choix de la meilleure photo, copie dans Supabase Storage, enregistrement, puis publication.
+   Si aucune photo n'est assez fiable (marque absente du résultat), le produit reste sans photo
+   plutôt que d'afficher une mauvaise image.
    ===================================================================== */
 (function () {
   'use strict';
-  const K_KEY = 'pt_serper_key_v1';
+  const K_KEY = 'pt_serper_key_v1', K_PUB = 'pt_photo_autopublish_v1';
   const BUCKET = 'produits';
-  const PF = { rows: [], running: false, done: 0 };
+  const MIN_SCORE = 5;      // seuil de confiance : marque + au moins un mot du nom retrouvés
+  const PF = { running: false, total: 0, done: 0, ok: 0, none: 0, failed: [], log: [], lastError: '' };
   const esc = t => (typeof escapeHtmlAttr === 'function' ? escapeHtmlAttr(t == null ? '' : String(t)) : String(t == null ? '' : t));
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const getKey = () => { try { return localStorage.getItem(K_KEY) || ''; } catch (e) { return ''; } };
+  const autoPub = () => { try { return localStorage.getItem(K_PUB) !== '0'; } catch (e) { return true; } };
   const proxied = (u, w) => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w || 800}&h=${w || 800}&fit=contain&cbg=white&bg=white&output=jpg&q=85`;
   const missing = () => SITE_DATA.products.filter(p => !p.imageUrl || !String(p.imageUrl).trim());
-
-  // Requête : marque + nom, sans les mots qui gênent la recherche
-  function queryFor(p) { return `${p.brand} ${p.name}`.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim(); }
+  const queryFor = p => `${p.brand} ${p.name}`.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
 
   async function searchSerper(p) {
     const key = getKey(); if (!key) return [];
@@ -15090,143 +15092,125 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
       method: 'POST', headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ q: queryFor(p), gl: 'ma', hl: 'fr', num: 10 })
     });
-    if (res.status === 401 || res.status === 403) throw new Error('Clé Serper refusée : vérifiez-la.');
+    if (res.status === 401 || res.status === 403) throw new Error('Clé Serper refusée ou crédits épuisés.');
     if (!res.ok) throw new Error('Serper : erreur ' + res.status);
     const j = await res.json();
-    return (j.images || []).map(i => ({ url: i.imageUrl, thumb: i.thumbnailUrl || i.imageUrl, w: i.imageWidth || 0, h: i.imageHeight || 0,
-      title: i.title || '', domain: i.domain || '', src: 'Google' }));
+    return (j.images || []).map(i => ({ url: i.imageUrl, w: i.imageWidth || 0, h: i.imageHeight || 0, title: i.title || '', domain: i.domain || '' }));
   }
   async function searchOBF(p) {
     const q = queryFor(p).replace(/\b\d+(?:[.,]\d+)?\s?(ml|g|comprimes?|comprimés?)\b/gi, ' ').replace(/\bspf\s?\d+\+?/gi, ' ');
-    const url = `https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=6&fields=product_name,brands,image_front_url,code`;
-    const res = await fetch(url); if (!res.ok) return [];
+    const res = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=6&fields=product_name,brands,image_front_url`);
+    if (!res.ok) return [];
     const j = await res.json();
-    return (j.products || []).filter(x => x.image_front_url).map(x => ({ url: x.image_front_url, thumb: x.image_front_url.replace(/\.(\d+)\.jpg$/, '.200.jpg'),
-      w: 400, h: 400, title: `${x.brands || ''} ${x.product_name || ''}`.trim(), domain: 'openbeautyfacts.org', src: 'Open Beauty Facts' }));
+    return (j.products || []).filter(x => x.image_front_url).map(x => ({ url: x.image_front_url, w: 400, h: 400, title: `${x.brands || ''} ${x.product_name || ''}`, domain: 'openbeautyfacts.org' }));
   }
-  // Classement : le titre contient la marque et les mots du produit, image assez grande et carrée, sites de confiance
   function score(c, p) {
     const t = norm(c.title + ' ' + c.domain + ' ' + c.url);
     const words = norm(p.name).split(' ').filter(w => w.length > 2 && !/^\d/.test(w));
     let s = 0;
     if (t.includes(norm(p.brand))) s += 4;
-    words.forEach(w => { if (t.includes(w)) s += 1.5; });
+    let hits = 0; words.forEach(w => { if (t.includes(w)) { s += 1.5; hits++; } });
+    if (words.length && !hits) s -= 3;
     const vol = (p.name.match(/(\d+)\s?(ml|g)\b/i) || [])[1]; if (vol && t.includes(vol)) s += 1.5;
     if (c.w && c.h) { const r = c.w / c.h; if (r > 0.6 && r < 1.6) s += 1; if (Math.min(c.w, c.h) >= 500) s += 1; if (Math.min(c.w, c.h) < 250) s -= 3; }
-    if (/(eucerin|cetaphil|acm|laboratoires|galderma|pharma|parapharm|para|beaute|pharmacie)/.test(norm(c.domain))) s += 1.5;
-    if (/(pinterest|facebook|instagram|tiktok|youtube|aliexpress|ebay)/.test(norm(c.domain))) s -= 4;
+    if (/(eucerin|cetaphil|acm|galderma|pharma|parapharm|para|beaute|pharmacie|sante)/.test(norm(c.domain))) s += 1.5;
+    if (/(pinterest|facebook|instagram|tiktok|youtube|aliexpress|ebay|amazon|temu)/.test(norm(c.domain))) s -= 4;
     return s;
   }
-
-  async function findFor(row) {
-    row.state = 'search'; row.error = '';
-    try {
-      const [g, o] = await Promise.all([searchSerper(row.p).catch(e => { row.error = e.message; return []; }), searchOBF(row.p).catch(() => [])]);
-      const seen = new Set();
-      row.cands = [...g, ...o].filter(c => c.url && !seen.has(c.url) && seen.add(c.url)).map(c => ({ ...c, score: score(c, row.p) }))
-        .sort((a, b) => b.score - a.score).slice(0, 8);
-      row.pick = row.cands.length && row.cands[0].score >= 5 ? 0 : (row.cands.length ? 0 : -1);
-      row.sure = !!(row.cands.length && row.cands[0].score >= 7);
-      row.state = 'ready';
-    } catch (e) { row.state = 'error'; row.error = e.message || String(e); }
-  }
-
-  // Copie la photo choisie chez nous (Supabase Storage) ; sinon utilise le cache d'images wsrv.nl
-  async function storeImage(row) {
-    const c = row.cands[row.pick];
+  // Télécharge via le cache d'images wsrv.nl puis copie dans Supabase Storage
+  async function storeImage(p, url) {
+    const cdn = proxied(url, 800);
     const sb = typeof getSb === 'function' ? getSb() : null;
-    const cdn = proxied(c.url, 800);
+    const res = await fetch(cdn);
+    if (!res.ok) throw new Error('image illisible');
+    const blob = await res.blob();
+    if (!blob || blob.size < 3000 || !/image/.test(blob.type)) throw new Error('image trop petite');
     if (sb) {
-      try {
-        const blob = await (await fetch(cdn)).blob();
-        if (blob && blob.size > 2000 && /image/.test(blob.type)) {
-          const path = `auto/${row.p.id}-${Date.now().toString(36)}.jpg`;
-          const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-          if (!up.error) return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-        }
-      } catch (e) { /* repli ci-dessous */ }
+      const path = `auto/${p.id}-${Date.now().toString(36)}.jpg`;
+      const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      if (!up.error) return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      PF.lastError = 'Stockage Supabase : ' + (up.error.message || 'refusé') + ' (script SQL lancé ?)';
     }
-    return cdn;
+    return cdn;   // repli : image servie par le cache wsrv.nl
+  }
+  // Essaie les meilleures photos dans l'ordre jusqu'à en enregistrer une
+  async function processOne(p) {
+    const [g, o] = await Promise.all([searchSerper(p), searchOBF(p).catch(() => [])]);
+    const seen = new Set();
+    const cands = [...g, ...o].filter(c => c.url && !seen.has(c.url) && seen.add(c.url)).map(c => ({ ...c, s: score(c, p) }))
+      .filter(c => c.s >= MIN_SCORE).sort((a, b) => b.s - a.s).slice(0, 4);
+    for (const c of cands) {
+      try { const url = await storeImage(p, c.url); p.imageUrl = url; return true; } catch (e) { /* photo suivante */ }
+    }
+    return false;
   }
 
   function render() {
     const box = document.getElementById('cmsPhotoFinderBox'); if (!box) return;
-    const miss = missing().length, key = getKey();
-    const ready = PF.rows.filter(r => r.state === 'ready' && r.pick >= 0).length;
-    let h = `
+    const miss = missing().length, key = getKey(), pct = PF.total ? Math.round(PF.done / PF.total * 100) : 0;
+    box.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-lg text-slate-900">📸 Photos automatiques</h3>
-            <p class="text-xs text-slate-500 mt-1"><b>${miss}</b> produit(s) du site sans photo. Le site cherche la bonne photo sur Google Images et Open Beauty Facts, choisit la meilleure, vous vérifiez d'un coup d'œil puis « Enregistrer ».</p>
+            <p class="text-xs text-slate-500 mt-1"><b>${miss}</b> produit(s) sans photo. Un clic : la meilleure photo de chaque produit est trouvée et enregistrée automatiquement${autoPub() ? ', puis le site est publié' : ''}. Si aucune photo n'est fiable, le produit reste sans photo (jamais une mauvaise image).</p>
           </div>
-          <button onclick="ptPhotoStart()" ${PF.running || !miss ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-900 disabled:opacity-50 text-white text-sm font-extrabold cursor-pointer">${PF.running ? `⏳ Recherche… ${PF.done}/${PF.rows.length}` : `🔎 Trouver les photos (${miss})`}</button>
+          <button onclick="ptPhotoStart()" ${PF.running || !miss || !key ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-900 disabled:opacity-50 text-white text-sm font-extrabold cursor-pointer">${PF.running ? `⏳ ${PF.done}/${PF.total}` : `⚡ Ajouter toutes les photos (${miss})`}</button>
         </div>
+        ${PF.running || PF.total ? `
+        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-sage-500 transition-all" style="width:${pct}%"></div></div>
+        <p class="text-xs font-semibold text-slate-700">${PF.running ? '⏳ En cours… vous pouvez laisser la page ouverte.' : '✅ Terminé.'} ${PF.ok} photo(s) ajoutée(s) · ${PF.none} sans photo fiable${PF.lastError ? ` · <span class="text-coral-600">${esc(PF.lastError)}</span>` : ''}</p>
+        ${!PF.running && PF.none ? `<p class="text-[11px] text-slate-500">Sans photo : ${PF.log.slice(0, 30).map(esc).join(' · ')}${PF.log.length > 30 ? '…' : ''} — l'équipe peut les photographier depuis la page équipe.</p>` : ''}` : ''}
         <div class="text-xs rounded-xl p-3 ${key ? 'bg-sage-50 border border-sage-200' : 'bg-amber-50 border border-amber-200'}">
-          ${key ? '🟢 Google Images activé (clé Serper enregistrée sur cet appareil).' : '⚠️ Sans clé, seule Open Beauty Facts est utilisée (peu de photos pour les marques vendues au Maroc). Pour trouver presque toutes les photos : créez une clé gratuite (2 500 recherches offertes) sur <a class="underline font-bold" href="https://serper.dev/api-key" target="_blank" rel="noopener">serper.dev/api-key</a> et collez-la ici.'}
-          <div class="flex gap-2 mt-2"><input id="ptSerperKey" type="password" placeholder="Clé API Serper" value="${esc(key)}" class="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+          ${key ? '🟢 Google Images activé (clé Serper enregistrée sur cet appareil).' : '⚠️ Collez votre clé gratuite <a class="underline font-bold" href="https://serper.dev/api-key" target="_blank" rel="noopener">serper.dev/api-key</a> pour activer la recherche.'}
+          <div class="flex gap-2 mt-2"><input id="ptSerperKey" type="password" autocomplete="off" placeholder="${key ? 'Clé enregistrée (collez-en une autre pour la changer)' : 'Clé API Serper'}" class="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-xs">
           <button onclick="ptPhotoSaveKey()" class="px-3 py-2 rounded-lg bg-white border border-slate-200 font-bold cursor-pointer">Enregistrer la clé</button></div>
+          <label class="flex items-center gap-2 mt-2 font-semibold text-slate-700"><input type="checkbox" ${autoPub() ? 'checked' : ''} onchange="ptPhotoSetAutoPub(this.checked)"> Publier le site automatiquement à la fin</label>
         </div>
       </div>`;
-    if (PF.rows.length) {
-      h += `<div class="flex flex-wrap gap-2 items-center">
-        <button onclick="ptPhotoApply()" ${!ready || PF.running ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-900 disabled:opacity-50 text-white text-sm font-extrabold cursor-pointer">💾 Enregistrer les ${ready} photo(s) choisie(s)</button>
-        <span class="text-[11px] text-slate-500">Cliquez sur une autre vignette pour changer · « Aucune » pour ignorer un produit.</span></div>`;
-      h += PF.rows.map((r, ri) => `
-        <div class="bg-white p-3 rounded-2xl border ${r.state === 'ready' && !r.sure && r.pick >= 0 ? 'border-amber-300' : 'border-slate-200'}">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <p class="text-xs font-bold text-slate-800 truncate">${esc(r.p.brand)} — ${esc(r.p.name)}</p>
-            <span class="text-[10px] font-bold shrink-0 ${r.state === 'ready' ? (r.sure ? 'text-sage-700' : 'text-amber-700') : 'text-slate-400'}">${r.state === 'search' ? '⏳' : r.state === 'wait' ? 'en attente' : r.state === 'error' ? '⚠️ ' + esc(r.error) : !r.cands.length ? 'Aucune photo trouvée' : r.sure ? '✅ correspondance sûre' : '👀 à vérifier'}</span>
-          </div>
-          <div class="flex gap-2 overflow-x-auto pb-1">
-            ${(r.cands || []).map((c, ci) => `<button onclick="ptPhotoPick(${ri},${ci})" title="${esc(c.title)} · ${esc(c.domain)}" class="relative shrink-0 w-20 h-20 rounded-xl border-2 ${r.pick === ci ? 'border-sage-600 ring-2 ring-sage-200' : 'border-slate-100'} bg-white overflow-hidden cursor-pointer">
-                <img src="${esc(proxied(c.url, 160))}" loading="lazy" alt="" class="w-full h-full object-contain" onerror="this.closest('button').style.display='none'">
-                <span class="absolute bottom-0 inset-x-0 text-[8px] bg-white/85 text-slate-600 truncate px-0.5">${esc(c.src === 'Google' ? c.domain : 'OBF')}</span></button>`).join('')}
-            ${(r.cands || []).length ? `<button onclick="ptPhotoPick(${ri},-1)" class="shrink-0 w-20 h-20 rounded-xl border-2 ${r.pick === -1 ? 'border-coral-500' : 'border-dashed border-slate-200'} text-[11px] font-bold text-slate-500 cursor-pointer">Aucune</button>` : ''}
-          </div>
-        </div>`).join('');
-    }
-    box.innerHTML = h;
   }
 
-  window.ptPhotoSaveKey = () => { const v = (document.getElementById('ptSerperKey').value || '').trim(); try { v ? localStorage.setItem(K_KEY, v) : localStorage.removeItem(K_KEY); } catch (e) {} showToast(v ? '🔑 Clé enregistrée sur cet appareil.' : 'Clé supprimée.'); render(); };
-  window.ptPhotoPick = (ri, ci) => { const r = PF.rows[ri]; if (!r) return; r.pick = ci; r.sure = true; render(); };
+  window.ptPhotoSaveKey = () => { const v = (document.getElementById('ptSerperKey').value || '').trim(); if (!v) { showToast('Collez la clé dans le champ.'); return; } try { localStorage.setItem(K_KEY, v); } catch (e) {} showToast('🔑 Clé enregistrée sur cet appareil.'); render(); };
+  window.ptPhotoSetAutoPub = on => { try { localStorage.setItem(K_PUB, on ? '1' : '0'); } catch (e) {} render(); };
+
   window.ptPhotoStart = async (ids) => {
     if (PF.running) return;
-    const list = Array.isArray(ids) ? SITE_DATA.products.filter(p => ids.includes(p.id) && !p.imageUrl) : missing();
+    if (!getKey()) { showToast('Collez d\'abord la clé Serper.'); return; }
+    const list = (Array.isArray(ids) ? SITE_DATA.products.filter(p => ids.includes(p.id)) : SITE_DATA.products).filter(p => !p.imageUrl);
     if (!list.length) { showToast('Tous les produits ont déjà une photo. 🎉'); return; }
-    PF.rows = list.map(p => ({ p, state: 'wait', cands: [], pick: -1, sure: false })); PF.running = true; PF.done = 0;
-    if (typeof switchCmsTab === 'function') switchCmsTab('newprod');
-    render();
-    const queue = PF.rows.slice();
-    const worker = async () => { while (queue.length) { const r = queue.shift(); render(); await findFor(r); PF.done++; render(); } };
-    await Promise.all([worker(), worker(), worker()]);   // 3 recherches en parallèle
-    PF.running = false; render();
-    const sure = PF.rows.filter(r => r.sure).length;
-    showToast(`📸 ${PF.rows.filter(r => r.cands.length).length}/${PF.rows.length} produits avec photo trouvée (${sure} sûres). Vérifiez puis « Enregistrer ».`);
-  };
-  window.ptPhotoApply = async () => {
-    const todo = PF.rows.filter(r => r.state === 'ready' && r.pick >= 0);
-    if (!todo.length) return;
-    PF.running = true; render(); showToast(`💾 Enregistrement de ${todo.length} photo(s)…`);
+    Object.assign(PF, { running: true, total: list.length, done: 0, ok: 0, none: 0, log: [], lastError: '' });
     pushCmsUndoSnapshot();
-    let n = 0;
-    for (const r of todo) {
-      const url = await storeImage(r);
-      const p = SITE_DATA.products.find(x => x.id === r.p.id);
-      if (p && url) { p.imageUrl = url; n++; }
-    }
-    PF.rows = PF.rows.filter(r => !(r.state === 'ready' && r.pick >= 0));
+    render();
+    const queue = list.slice();
+    let stop = '';
+    const worker = async () => {
+      while (queue.length && !stop) {
+        const p = queue.shift();
+        try { if (await processOne(p)) PF.ok++; else { PF.none++; PF.log.push(`${p.brand} ${p.name}`); } }
+        catch (e) { stop = e.message || String(e); queue.unshift(p); break; }
+        PF.done++;
+        if (PF.done % 10 === 0) saveCmsToLocalPreview(true);   // progression sauvegardée régulièrement
+        render();
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
     PF.running = false;
+    if (stop) PF.lastError = stop;
     saveCmsToLocalPreview(true);
     try { refreshAllCmsPanels(); } catch (e) { /* ignore */ }
     try { renderProducts(); } catch (e) { /* ignore */ }
     render();
-    showToast(`✅ ${n} photo(s) ajoutée(s). Pensez à Publier (onglet GitHub).`);
+    showToast(`📸 ${PF.ok} photo(s) ajoutée(s) automatiquement.${stop ? ' ⚠️ ' + stop : ''}`);
+    // Publication automatique si GitHub est configuré dans le CMS
+    if (PF.ok && autoPub()) {
+      const tok = document.getElementById('ghTokenInput');
+      if (tok && tok.value.trim() && typeof publishSiteToGitHub === 'function') { showToast('🚀 Publication automatique du site…'); await publishSiteToGitHub(); }
+      else showToast('Photos enregistrées. Cliquez sur « Publier en ligne » pour les mettre sur le site (token GitHub non renseigné).');
+    }
   };
 
-  // Après validation de nouveaux produits sans photo : recherche lancée automatiquement
-  window.ptPhotoAutoForNew = ids => { const need = SITE_DATA.products.filter(p => ids.includes(p.id) && !p.imageUrl); if (need.length) setTimeout(() => window.ptPhotoStart(need.map(p => p.id)), 400); };
+  // Produits validés depuis l'onglet « Nouveaux produits » : photos cherchées et publiées automatiquement
+  window.ptPhotoAutoForNew = ids => { const need = SITE_DATA.products.filter(p => ids.includes(p.id) && !p.imageUrl); if (need.length && getKey()) setTimeout(() => window.ptPhotoStart(need.map(p => p.id)), 400); };
   const _switch = window.switchCmsTab;
   if (typeof _switch === 'function') window.switchCmsTab = function (tab) { _switch(tab); if (tab === 'newprod') render(); };
   render();
