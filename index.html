@@ -1721,16 +1721,16 @@
                     <div>
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#25D366]/15 text-[#166534] text-[10.5px] sm:text-xs font-extrabold uppercase tracking-wider mb-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
-                            WhatsApp Express • Réponse en 5 min
+                            WhatsApp Express • Réponse rapide
                         </div>
-                        <h2 class="font-display font-extrabold text-lg sm:text-2xl text-sage-900">📸 Envoyer une photo sur WhatsApp</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Choisissez le type de demande pour notre équipe <strong>Team Medical Service</strong> :</p>
+                        <h2 class="font-display font-extrabold text-lg sm:text-2xl text-sage-900">📸 Une question ? Envoyez une photo sur WhatsApp</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Choisissez votre demande : WhatsApp s'ouvre avec votre message, il ne reste qu'à ajouter la photo.</p>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-sage-50 text-sage-700 text-[10.5px] sm:text-xs font-bold border border-sage-200/70">100% Confidentiel</span>
+                    <span class="px-3 py-1 rounded-full bg-sage-50 text-sage-700 text-[10.5px] sm:text-xs font-bold border border-sage-200/70">🔒 Échange privé</span>
                 </div>
 
-                <!-- 3 Modes Sélectionnables par Onglets -->
-                <div class="grid grid-cols-3 gap-2 sm:gap-3" id="waExpressModeTabs">
+                <!-- 2 Modes Sélectionnables par Onglets -->
+                <div class="grid grid-cols-2 gap-2 sm:gap-3 select-none" id="waExpressModeTabs">
                     <button type="button" onclick="setWaExpressMode('product')" data-mode="product" class="wa-mode-btn active p-3 sm:p-4 rounded-2xl border-2 border-[#5D9C2A] bg-sage-50/80 text-center sm:text-left transition cursor-pointer">
                         <span class="text-lg sm:text-xl block">🧴</span>
                         <span class="font-display font-bold text-xs sm:text-sm text-sage-900 block mt-1 leading-tight">Photo produit</span>
@@ -1741,12 +1741,6 @@
                         <span class="text-lg sm:text-xl block">🔍</span>
                         <span class="font-display font-bold text-xs sm:text-sm text-sage-900 block mt-1 leading-tight">Peau / Cheveux</span>
                         <span class="hidden sm:block text-[11px] text-slate-500 leading-tight mt-0.5">Rougeur, tache, conseil</span>
-                    </button>
-
-                    <button type="button" onclick="setWaExpressMode('prescription')" data-mode="prescription" class="wa-mode-btn p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:border-sage-400 text-center sm:text-left transition cursor-pointer">
-                        <span class="text-lg sm:text-xl block">📋</span>
-                        <span class="font-display font-bold text-xs sm:text-sm text-sage-900 block mt-1 leading-tight">Ordonnance</span>
-                        <span class="hidden sm:block text-[11px] text-slate-500 leading-tight mt-0.5">Préparation commande</span>
                     </button>
                 </div>
 
@@ -1761,29 +1755,23 @@
                     </select>
                 </div>
 
-                <label id="waDropZone" for="prescriptionFileInput" class="block border-2 border-dashed border-sage-300 hover:border-[#25D366] bg-sage-50/40 hover:bg-[#F0FDF4]/60 rounded-2xl p-4 sm:p-6 text-center cursor-pointer transition">
-                    <input type="file" id="prescriptionFileInput" accept="image/*" class="hidden" onchange="handlePrescriptionPreview(event)">
+                <div id="waPhotoSteps" class="border-2 border-dashed border-sage-300 bg-sage-50/40 rounded-2xl p-4 sm:p-6 text-center">
                     <div id="prescriptionUploadPlaceholder" class="space-y-1.5 py-1">
                         <div id="waUploadIcon" class="w-11 h-11 mx-auto rounded-full bg-white text-sage-700 shadow-xs flex items-center justify-center text-xl">🧴</div>
-                        <p id="waUploadTitle" class="text-xs sm:text-base font-bold text-sage-900">Importez ou glissez la photo du produit / capture d'écran</p>
-                        <p id="waUploadSubtitle" class="text-[11px] sm:text-xs text-slate-500">Vérification immédiate de disponibilité et tarif sur WhatsApp (JPG, PNG)</p>
+                        <p id="waUploadTitle" class="text-xs sm:text-base font-bold text-sage-900">Photo d'un produit (flacon, boîte ou capture d'écran)</p>
+                        <p id="waUploadSubtitle" class="text-[11px] sm:text-xs text-slate-500">Nous vous répondons sur WhatsApp avec la disponibilité et le prix.</p>
                     </div>
-                    <div id="prescriptionPreviewBox" class="hidden items-center justify-between gap-3 bg-white p-3 rounded-xl border border-sage-200 text-left">
-                        <div class="flex items-center gap-3">
-                            <img id="prescriptionPreviewImg" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2248%22%20fill%3D%22%23F4F9F0%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2238%22%20width%3D%2240%22%20height%3D%2258%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20stroke%3D%22%233E6B1B%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2225%22%20width%3D%2216%22%20height%3D%2213%22%20rx%3D%223%22%20fill%3D%22%235D9C2A%22%20stroke%3D%22%233E6B1B%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2246%22%20y%3D%2250%22%20width%3D%2228%22%20height%3D%2234%22%20rx%3D%225%22%20fill%3D%22%235D9C2A%22%20fill-opacity%3D%22.12%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2264%22%20r%3D%226%22%20fill%3D%22%235D9C2A%22%2F%3E%3C%2Fsvg%3E" alt="Aperçu image" class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg border border-slate-200 pt-img-fallback" data-pt-fallback="1">
-                            <div>
-                                <p id="prescriptionFileName" class="text-xs font-bold text-sage-900 line-clamp-1">photo.jpg</p>
-                                <p class="text-[11px] text-[#166534] font-semibold">✓ Prête à être partagée sur WhatsApp</p>
-                            </div>
-                        </div>
-                        <button type="button" onclick="clearPrescriptionPreview(event)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-coral-50 text-slate-600 hover:text-coral-600 text-xs font-bold cursor-pointer">Retirer</button>
-                    </div>
-                </label>
+                    <ol class="mt-3 grid sm:grid-cols-3 gap-2 text-left text-[11px] sm:text-xs text-slate-700">
+                        <li class="bg-white rounded-xl border border-slate-200 px-3 py-2"><b>1.</b> Écrivez votre question ci-dessous</li>
+                        <li class="bg-white rounded-xl border border-slate-200 px-3 py-2"><b>2.</b> Cliquez sur « Ouvrir WhatsApp »</li>
+                        <li class="bg-white rounded-xl border border-[#25D366]/40 px-3 py-2"><b>3.</b> Dans WhatsApp, ajoutez la photo avec <b>📎</b> ou <b>📷</b></li>
+                    </ol>
+                </div>
 
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <input type="text" id="prescriptionNoteInput" placeholder="Nom du produit sur la photo, contenance ou ville..." class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#25D366]">
                     <button type="button" onclick="sendPrescriptionToWhatsApp()" class="px-6 py-3 rounded-xl bg-sage-900 hover:bg-sage-800 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
-                        <span>Envoyer sur WhatsApp</span>
+                        <span>Ouvrir WhatsApp</span>
                         <span>→</span>
                     </button>
                 </div>
@@ -2056,7 +2044,7 @@
                         <li><button onclick="openDiagnosticModal()" class="hover:text-white transition cursor-pointer">Diagnostic Peau Gratuit</button></li>
                         <li><button onclick="openGiveawayModal()" class="hover:text-white transition cursor-pointer">Giveaway Mensuel (1 200 DH)</button></li>
                         <li><button onclick="filterByBudget99()" class="hover:text-white transition cursor-pointer">Sélection Petit Budget ≤ 99 DH</button></li>
-                        <li><a href="#whatsapp-express" class="hover:text-white transition">Ordonnance &amp; Photo Express</a></li>
+                        <li><a href="#whatsapp-express" class="hover:text-white transition">Photo Express WhatsApp</a></li>
                     </ul>
                 </div>
 
@@ -2977,7 +2965,7 @@ Patente : ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text
         <div class="flex items-center gap-2.5">
             <button id="waFloatingBadge" onclick="toggleWhatsAppPopup()" class="hidden md:flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-sage-900 border border-slate-200 shadow-lg text-xs font-bold hover:border-[#25D366] transition cursor-pointer">
                 <span class="w-2 h-2 rounded-full bg-[#25D366] animate-ping"></span>
-                <span>Besoin d'un conseil dermato ? 💬</span>
+                <span>Besoin d'un conseil soin ? 💬</span>
             </button>
 
             <button onclick="toggleWhatsAppPopup()" aria-label="Ouvrir le chat WhatsApp" class="relative w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-tr from-[#128C7E] to-[#25D366] text-white shadow-xl hover:scale-105 active:scale-95 transition flex items-center justify-center cursor-pointer">
@@ -6319,21 +6307,15 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
         const WA_EXPRESS_MODES_CONFIG = {
             product: {
                 icon: "🧴",
-                title: "Importez ou glissez la photo du produit / capture d'écran",
-                subtitle: "Vérification immédiate de disponibilité et tarif sur WhatsApp (JPG, PNG)",
-                placeholder: "Nom du produit sur la photo, contenance ou ville..."
+                title: "Photo d'un produit (flacon, boîte ou capture d'écran)",
+                subtitle: "Nous vous répondons sur WhatsApp avec la disponibilité et le prix.",
+                placeholder: "Nom du produit, contenance ou ville de livraison..."
             },
             skin: {
                 icon: "🔍",
-                title: "Ajoutez une photo de la zone de peau ou des cheveux",
-                subtitle: "Conseil dermo-cosmétique confidentiel par un pharmacien Parateams",
-                placeholder: "Décrivez brièvement depuis quand, votre type de peau..."
-            },
-            prescription: {
-                icon: "📋",
-                title: "Cliquez ou glissez la photo de votre ordonnance / liste",
-                subtitle: "Préparation rapide de votre panier par nos conseillers",
-                placeholder: "Ex: Livraison à Casablanca, précisez vos besoins..."
+                title: "Photo de la zone de peau ou des cheveux",
+                subtitle: "Conseil soin par l'équipe Parateams. Pour un problème médical, consultez un médecin.",
+                placeholder: "Depuis quand, votre type de peau, ce que vous utilisez déjà..."
             }
         };
 
@@ -6415,13 +6397,12 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
         function sendPrescriptionToWhatsApp() {
             const note = document.getElementById('prescriptionNoteInput').value.trim();
             let msg = `Bonjour ${SITE_DATA.settings.brandName} 👋,\n`;
-            if (currentWaExpressMode === 'product') msg += "Je vous envoie la photo d'un produit pour connaître sa disponibilité et son prix";
-            else if (currentWaExpressMode === 'skin') msg += `Je souhaite un conseil dermo-cosmétique avec photo concernant : ${document.getElementById('waSkinZoneSelect').value}`;
-            else msg += "Je souhaite commander des produits à partir de mon ordonnance";
-            if (uploadedPrescriptionName) msg += ` (image : ${uploadedPrescriptionName})`;
-            msg += ".";
+            if (currentWaExpressMode === 'skin') msg += `Je souhaite un conseil soin concernant : ${document.getElementById('waSkinZoneSelect').value}.`;
+            else msg += "Je vous envoie la photo d'un produit pour connaître sa disponibilité et son prix.";
             if (note) msg += `\nDétails : ${note}`;
+            msg += "\n📎 (photo jointe ci-dessous)";
             openWhatsAppDirect(msg);
+            showToast("📎 Dans WhatsApp, ajoutez votre photo avec le trombone puis envoyez.");
         }
 
         function toggleWhatsAppPopup(forceState) {
