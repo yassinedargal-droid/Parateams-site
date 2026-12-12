@@ -203,7 +203,7 @@
                 <div class="flex items-center justify-between py-2.5 md:h-20 gap-2 sm:gap-4 lg:gap-6">
                     
                     <!-- Logo Parateams + Mention Team Medical Service -->
-                    <a href="/" onclick="return goHomeFromLogo(event);" aria-label="Accueil Parateams" class="pt-hdr-logo flex items-center gap-2 sm:gap-3 shrink-0 group">
+                    <a href="/" onclick="return goHomeFromLogo(event);" aria-label="Accueil Parateams" style="touch-action:manipulation" class="pt-hdr-logo flex items-center gap-2 sm:gap-3 shrink-0 group">
                         <div class="pt-hdr-logo-icon w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-sage-50 border border-sage-200/80 flex items-center justify-center shadow-xs group-hover:bg-sage-100/70 transition p-1.5">
                             <svg class="w-full h-full" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Parateams">
                                 <defs>
@@ -4895,9 +4895,18 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
         }
 
         // Clic sur le logo : retour à l'accueil (réinitialise les filtres, remonte en haut ; si déjà en haut, actualise la page)
+        // Logo : 1 appui = accueil ; 3 appuis rapides = ouvre le CMS (accès admin discret)
+        let _ptLogoTaps = 0, _ptLogoTimer = null;
         function goHomeFromLogo(e) {
             if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return true; // ouvrir dans un nouvel onglet
             if (e) e.preventDefault();
+            _ptLogoTaps++;
+            clearTimeout(_ptLogoTimer);
+            if (_ptLogoTaps >= 3) { _ptLogoTaps = 0; openAdminCMS(); return false; }
+            _ptLogoTimer = setTimeout(() => { _ptLogoTaps = 0; ptGoHomeNow(); }, 450);
+            return false;
+        }
+        function ptGoHomeNow() {
             const wasAtTop = (window.scrollY || document.documentElement.scrollTop || 0) < 30;
             try { resetAllFilters(); } catch (err) { /* ignore */ }
             if (window.location.hash && window.location.hash !== '#admin') {
