@@ -9355,6 +9355,62 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
 </script>
 
 <script>
+/* =====================================================================
+   SYNCHRONISATION DES CLÉS ADMIN ENTRE APPAREILS (PC ⇄ téléphone)
+   Token GitHub + clé Serper rangés dans Supabase (table admin_settings),
+   lisibles UNIQUEMENT par le compte admin connecté. Jamais dans la page publiée.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const T = 'admin_settings';
+  const K_SERPER = 'pt_serper_key_v1';
+  let busy = false;
+  const ls = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  function localValues() {
+    let gh = null; try { gh = JSON.parse(ls.get(CMS_GH_CFG_KEY) || 'null'); } catch (e) {}
+    return { github: gh && gh.token ? gh : null, serper: ls.get(K_SERPER) || null };
+  }
+  async function sync(silent) {
+    if (busy || typeof isCmsAuthenticated === 'undefined' || !isCmsAuthenticated) return;
+    const sb = typeof getSb === 'function' ? getSb() : null; if (!sb) return;
+    busy = true;
+    try {
+      const { data, error } = await sb.from(T).select('key,value');
+      if (error) { if (!silent && /relation|PGRST205|42P01/i.test((error.message || '') + (error.code || ''))) showToast("Synchro des clés : lancez d'abord le script « parateams-cms-sync.sql » dans Supabase."); return; }
+      const remote = {}; (data || []).forEach(r => { try { remote[r.key] = JSON.parse(r.value); } catch (e) { remote[r.key] = r.value; } });
+      const local = localValues();
+      let got = [];
+      // Appareil sans clé : on récupère celles du compte
+      if (!local.github && remote.github && remote.github.token) {
+        ls.set(CMS_GH_CFG_KEY, JSON.stringify(remote.github));
+        try { loadSavedGitHubConfig(); } catch (e) {}
+        got.push('GitHub');
+      }
+      if (!local.serper && remote.serper) { ls.set(K_SERPER, remote.serper); got.push('Serper'); }
+      // Appareil avec clés : on les envoie au compte (le dernier appareil utilisé fait foi)
+      const ups = [];
+      if (local.github && JSON.stringify(local.github) !== JSON.stringify(remote.github)) ups.push({ key: 'github', value: JSON.stringify(local.github), updated_at: new Date().toISOString() });
+      if (local.serper && local.serper !== remote.serper) ups.push({ key: 'serper', value: JSON.stringify(local.serper), updated_at: new Date().toISOString() });
+      if (ups.length) await sb.from(T).upsert(ups, { onConflict: 'key' });
+      if (got.length) {
+        showToast(`🔑 Clés récupérées depuis votre compte : ${got.join(' + ')}`);
+        try { if (typeof switchCmsTab === 'function' && document.querySelector('[data-cmstab="newprod"].bg-sage-700')) switchCmsTab('newprod'); } catch (e) {}
+      }
+    } catch (e) { console.warn('Synchro des clés', e); }
+    finally { busy = false; }
+  }
+  window.ptSyncAdminSecrets = sync;
+  // À l'ouverture du CMS, puis après chaque enregistrement de clé / publication
+  const _enter = window.cmsEnterDashboard;
+  if (typeof _enter === 'function') window.cmsEnterDashboard = function () { const r = _enter.apply(this, arguments); setTimeout(() => sync(true), 800); return r; };
+  const _saveKey = window.ptPhotoSaveKey;
+  if (typeof _saveKey === 'function') window.ptPhotoSaveKey = function () { const r = _saveKey.apply(this, arguments); setTimeout(() => sync(false), 300); return r; };
+  const _pub = window.publishSiteToGitHub;
+  if (typeof _pub === 'function') window.publishSiteToGitHub = async function () { const r = await _pub.apply(this, arguments); sync(true); return r; };
+})();
+</script>
+
+<script>
 (function(){
   const cv=document.getElementById('ptgCanvas'),cx=cv.getContext('2d'),W=360,H=520,$=id=>document.getElementById(id);
   const cfg=()=>{try{return getGames();}catch(e){return {enabled:true,bubbles:true,massage:true,snake:true};}};
