@@ -27,6 +27,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
     
     <script>
+        window.tailwind = window.tailwind || {};
         tailwind.config = {
             theme: {
                 extend: {
@@ -71,6 +72,7 @@
         }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script>/* Secours : si le CDN est bloqué (bloqueur de pub, réseau), copie hébergée sur le site */ if (!window.supabase) document.write('<script data-pt-dyn src="/vendor/supabase-2.45.4.js"><\/script>');</script>
     <style id="pt-enhancements">
         /* --- Recherche : aperçu instantané --- */
         .pt-search-dd{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 24px 60px -14px rgba(13,19,16,.32);z-index:80;overflow:hidden;display:none}
