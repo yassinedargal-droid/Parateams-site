@@ -2415,10 +2415,9 @@
                 <div id="cmsPanel-clients" class="cms-panel hidden space-y-5">
                     <div class="bg-white p-5 rounded-2xl border border-slate-200">
                         <h3 class="font-display font-bold text-lg text-slate-900">👥 Clients fidèles</h3>
-                        <p class="text-xs text-slate-500 mt-1">Fidélité sans compte : les points sont calculés automatiquement à partir des commandes <b>livrées</b>, regroupées par numéro de téléphone. Plus bas : les anciens comptes en ligne (créés avant ce changement).</p>
+                        <p class="text-xs text-slate-500 mt-1">Fidélité sans compte : les points sont calculés automatiquement à partir des commandes <b>livrées</b>, regroupées par numéro de téléphone.</p>
                     </div>
                     <div id="cmsLoyaltyBox" class="space-y-4"></div>
-                    <div id="cmsClientsBox" class="space-y-4"></div>
                 </div>
 
                 <!-- ONGLET 3 : RAYONS / CATÉGORIES -->
@@ -6667,7 +6666,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 panel.classList.toggle('hidden', panel.id !== `cmsPanel-${tabName}`);
             });
             if (tabName === 'orders') fetchOrders();
-            if (tabName === 'clients') fetchCustomers();
+            if (tabName === 'clients') { /* fidélité par téléphone : voir module dédié */ }
         }
 
         function saveCmsToLocalPreview(silent = false) {
