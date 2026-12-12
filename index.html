@@ -2303,18 +2303,14 @@
                 <!-- ONGLET 1 : PRODUITS & GESTION INTELLIGENTE DU STOCK -->
                 <div id="cmsPanel-products" class="cms-panel space-y-5 hidden">
                     <!-- Tableau de bord rapide de l'inventaire -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         <div onclick="setCmsStockFilterQuick('all')" class="bg-white p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-sage-500 transition">
                             <span class="text-[11px] font-bold uppercase text-slate-400 block">Total Catalogue</span>
                             <span id="cmsStatTotalProd" class="font-display font-extrabold text-xl text-sage-900 mt-0.5 block">67</span>
                         </div>
                         <div onclick="setCmsStockFilterQuick('in')" class="bg-white p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-sage-500 transition">
-                            <span class="text-[11px] font-bold uppercase text-sage-600 block">🟢 En stock (4+)</span>
+                            <span class="text-[11px] font-bold uppercase text-sage-600 block">🟢 Disponibles</span>
                             <span id="cmsStatInStock" class="font-display font-extrabold text-xl text-sage-700 mt-0.5 block">67</span>
-                        </div>
-                        <div onclick="setCmsStockFilterQuick('low')" class="bg-white p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-amber-500 transition">
-                            <span class="text-[11px] font-bold uppercase text-amber-600 block">🟠 Stock limité (1-3)</span>
-                            <span id="cmsStatLowStock" class="font-display font-extrabold text-xl text-amber-600 mt-0.5 block">0</span>
                         </div>
                         <div onclick="setCmsStockFilterQuick('out')" class="bg-white p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-coral-500 transition">
                             <span class="text-[11px] font-bold uppercase text-coral-600 block">🔴 Quantité à saisir (0)</span>
@@ -2341,9 +2337,8 @@
                             </button>
                             <select id="cmsProdStockFilter" onchange="cmsProductsCurrentPage=1; renderCmsProductsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-sage-50 text-sage-900">
                                 <option value="all">Tous les stocks</option>
-                                <option value="out">🔴 Quantité à 0 (Rupture)</option>
-                                <option value="low">🟠 Stock faible (1 à 3)</option>
-                                <option value="in">🟢 En stock (4 et +)</option>
+                                <option value="out">🔴 En rupture</option>
+                                <option value="in">🟢 Disponibles</option>
                             </select>
                             <select id="cmsProdRayonFilter" onchange="cmsProductsCurrentPage=1; renderCmsProductsList()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-sand-50"><option value="all">Tous les rayons (67)</option><option value="Solaires">☀️ Solaires (21)</option><option value="Anti-taches">🌗 Anti-taches (13)</option><option value="Anti-âge">⏳ Anti-âge (8)</option><option value="Acné &amp; Imperfections">🎯 Acné &amp; Imperfections (9)</option><option value="Hydratation &amp; Réparation">💧 Hydratation &amp; Réparation (5)</option><option value="Nettoyants">🫧 Nettoyants (3)</option><option value="Corps &amp; Hygiène">🧴 Corps &amp; Hygiène (5)</option><option value="Cheveux">💆‍♀️ Cheveux (1)</option><option value="Compléments &amp; Santé">🌿 Compléments &amp; Santé (0)</option><option value="Bébé &amp; Maman">🍼 Bébé &amp; Maman (0)</option><option value="Bucco-Dentaire">🦷 Bucco-Dentaire (0)</option><option value="Homme">🧔 Homme (0)</option><option value="Packs &amp; Coffrets">🎁 Packs &amp; Coffrets (2)</option></select>
                             <input type="text" id="cmsProdSearch" oninput="cmsProductsCurrentPage=1; renderCmsProductsList()" placeholder="Rechercher un produit..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-sage-600">
@@ -2367,10 +2362,10 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="flex items-center gap-1.5 bg-sand-50 px-2.5 py-1 rounded-xl border border-slate-200">
-                                <span class="text-[11px] font-bold text-slate-600">Stock sélection :</span>
-                                <input type="number" id="cmsBulkStockQtyInput" min="0" value="10" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs font-extrabold bg-white text-center">
+                                <span class="text-[11px] font-bold text-slate-600">Sélection :</span>
+                                <select id="cmsBulkStockQtyInput" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-extrabold bg-white"><option value="999">🟢 Disponible</option><option value="0">🔴 Rupture</option></select>
                                 <button type="button" onclick="bulkSetSelectedStockQty()" class="px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-[11px] font-bold cursor-pointer">
-                                    Appliquer Qté
+                                    Appliquer
                                 </button>
                             </div>
                             <select id="cmsBulkMoveRayonSelect" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-sand-50"><option value="">Déplacer vers rayon...</option><option value="Solaires">☀️ Solaires</option><option value="Anti-taches">🌗 Anti-taches</option><option value="Anti-âge">⏳ Anti-âge</option><option value="Acné &amp; Imperfections">🎯 Acné &amp; Imperfections</option><option value="Hydratation &amp; Réparation">💧 Hydratation &amp; Réparation</option><option value="Nettoyants">🫧 Nettoyants</option><option value="Corps &amp; Hygiène">🧴 Corps &amp; Hygiène</option><option value="Cheveux">💆‍♀️ Cheveux</option><option value="Compléments &amp; Santé">🌿 Compléments &amp; Santé</option><option value="Bébé &amp; Maman">🍼 Bébé &amp; Maman</option><option value="Bucco-Dentaire">🦷 Bucco-Dentaire</option><option value="Homme">🧔 Homme</option><option value="Packs &amp; Coffrets">🎁 Packs &amp; Coffrets</option></select>
@@ -2435,8 +2430,8 @@
                                     <input type="number" id="editProdOldPrice" min="1" placeholder="Laisser vide si pas de promo" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-sage-800 mb-1">Quantité en stock (Unités) *</label>
-                                    <input type="number" id="editProdStockQty" required="" min="0" value="10" class="w-full px-3.5 py-2 rounded-xl border-2 border-sage-500 bg-sage-50/50 font-extrabold text-xs sm:text-sm text-sage-900">
+                                    <label class="block text-xs font-bold text-sage-800 mb-1">Disponibilité *</label>
+                                    <select id="editProdStockQty" class="w-full px-3.5 py-2 rounded-xl border-2 border-sage-500 bg-sage-50/50 font-extrabold text-xs sm:text-sm text-sage-900"><option value="999">🟢 Disponible</option><option value="0">🔴 En rupture</option></select>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Contenance / Format</label>
@@ -3105,20 +3100,28 @@ Patente : ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text
         }
 
         // GESTION INTELLIGENTE DU STOCK (QUANTITÉ EXACTE)
+        // Disponibilité simple : un produit est disponible sauf s'il est marqué « Rupture » dans le CMS
         function getProductStockQty(p) {
-            if (typeof p.stockQty === 'number' && !isNaN(p.stockQty)) {
-                return Math.max(0, Math.floor(p.stockQty));
-            }
-            if (p.stockStatus === 'out') return 0;
-            if (p.stockStatus === 'low') return 2;
-            return 10;
+            return p && p.stockStatus === 'out' ? 0 : 999;
         }
 
         function syncProductStockFields(p, qty) {
-            const cleanQty = Math.max(0, Math.floor(Number(qty) || 0));
-            p.stockQty = cleanQty;
-            p.stockStatus = cleanQty === 0 ? 'out' : (cleanQty <= 3 ? 'low' : 'good');
+            const out = !(Number(qty) > 0);
+            p.stockStatus = out ? 'out' : 'good';
+            p.stockQty = out ? 0 : null;
             return p;
+        }
+
+        // CMS : bascule Disponible ⇄ Rupture (manuel)
+        function toggleCmsProductAvailability(id) {
+            const p = SITE_DATA.products.find(x => x.id === id);
+            if (!p) return;
+            pushCmsUndoSnapshot();
+            syncProductStockFields(p, getProductStockQty(p) > 0 ? 0 : 1);
+            saveCmsToLocalPreview(true);
+            try { refreshAllCmsPanels(); } catch (e) { /* ignore */ }
+            try { renderProducts(); } catch (e) { /* ignore */ }
+            showToast(getProductStockQty(p) > 0 ? '🟢 Produit disponible' : '🔴 Produit marqué en rupture');
         }
 
         // Chargement initial sécurisé des données
@@ -4608,9 +4611,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 const isLiked = state.wishlist.includes(product.id);
                 const stockHTML = isOut
                     ? `<span class="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-coral-600"><span class="w-1.5 h-1.5 rounded-full bg-coral-500"></span>Rupture</span>`
-                    : (qty <= 3
-                        ? `<span class="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-amber-600"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Plus que ${qty}</span>`
-                        : `<span class="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-sage-700"><span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>En stock (${qty})</span>`);
+                    : `<span class="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-sage-700"><span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>En stock</span>`;
 
                 const addButtonHTML = isOut
                     ? `<button disabled class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-slate-100 text-slate-400 text-[11px] sm:text-xs font-bold cursor-not-allowed shrink-0">Épuisé</button>`
@@ -4899,7 +4900,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 const qty = getProductStockQty(p);
                 const isOut = qty <= 0;
                 const stock = isOut ? `<span class="pt-dd-stock out">Rupture</span>`
-                    : (qty <= 3 ? `<span class="pt-dd-stock low">Plus que ${qty}</span>` : `<span class="pt-dd-stock ok">En stock</span>`);
+                    : `<span class="pt-dd-stock ok">En stock</span>`;
                 const img = (p.imageUrl && p.imageUrl.trim())
                     ? `<img onerror="handleImgError(this)" src="${escapeHtmlAttr(p.imageUrl)}" alt="${escapeHtmlAttr(p.name)}" loading="lazy">`
                     : `<img src="${PT_IMG_PLACEHOLDER}" alt="">`;
@@ -6260,13 +6261,6 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 address: _f['customerAddress'] ? _f['customerAddress'].value.trim() : '',
                 source: 'Site'
             });
-            // Décrémente automatiquement le stock réel des produits commandés
-            state.cart.forEach(cartItem => {
-                const prod = SITE_DATA.products.find(p => p.id === cartItem.id);
-                if (prod) {
-                    syncProductStockFields(prod, getProductStockQty(prod) - cartItem.qty);
-                }
-            });
             state.cart = [];
             // Seul l'admin enregistre le catalogue en local (sinon le client garderait une copie figée :
             // plus jamais de nouveaux produits ni de nouveaux prix sur son téléphone)
@@ -6933,7 +6927,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
             );
             selectedCmsProductIds.clear();
             saveCmsToLocalPreview(true);
-            showToast(`📦 Stock fixé à ${qty} unité(s) pour ${count} produit(s) !`);
+            showToast(`${qty > 0 ? '🟢 Disponibles' : '🔴 En rupture'} : ${count} produit(s)`);
         }
 
         function getFilteredCmsProducts() {
@@ -7036,10 +7030,8 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                                     const isSelected = selectedCmsProductIds.has(p.id);
                                     const qty = getProductStockQty(p);
                                     const statusBadge = qty === 0
-                                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-coral-50 text-coral-600 text-[11px] font-extrabold">🔴 Rupture (0)</span>`
-                                        : (qty <= 3
-                                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-extrabold">🟠 Faible (${qty})</span>`
-                                            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 text-[11px] font-extrabold">🟢 En stock (${qty})</span>`);
+                                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-coral-50 text-coral-600 text-[11px] font-extrabold">🔴 Masqué en rupture</span>`
+                                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 text-[11px] font-extrabold">🟢 En vente</span>`;
 
                                     return `
                                     <tr class="${isSelected ? 'bg-sage-50/60' : (qty === 0 ? 'bg-coral-50/20 hover:bg-slate-50' : 'hover:bg-slate-50/80')} transition">
@@ -7070,9 +7062,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                                         </td>
                                         <td class="p-3 bg-sage-50/40">
                                             <div class="flex items-center justify-center gap-1.5">
-                                                <button type="button" onclick="adjustCmsProductStock(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-coral-50 hover:text-coral-600 font-extrabold text-sm flex items-center justify-center cursor-pointer shadow-2xs">-</button>
-                                                <input type="number" min="0" value="${qty}" data-stock-row="${rowIdx}" onkeydown="handleStockInputKeydown(event, ${rowIdx})" onchange="setCmsProductStockDirect(${p.id}, this.value)" class="w-20 py-1.5 rounded-xl border-2 ${qty === 0 ? 'border-coral-400 bg-white text-coral-700' : 'border-sage-500 bg-white text-sage-900'} text-center font-display font-extrabold text-sm focus:ring-2 focus:ring-sage-300 focus:outline-none">
-                                                <button type="button" onclick="adjustCmsProductStock(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-sage-100 hover:text-sage-800 font-extrabold text-sm flex items-center justify-center cursor-pointer shadow-2xs">+</button>
+                                                <button type="button" onclick="toggleCmsProductAvailability(${p.id})" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold border cursor-pointer ${qty === 0 ? 'bg-coral-50 text-coral-600 border-coral-200' : 'bg-sage-50 text-sage-700 border-sage-200'}" title="Cliquer pour changer">${qty === 0 ? '🔴 Rupture' : '🟢 Disponible'}</button>
                                             </div>
                                         </td>
                                         <td class="p-3 text-center">
@@ -7097,10 +7087,8 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                     const isSelected = selectedCmsProductIds.has(p.id);
                     const qty = getProductStockQty(p);
                     const stockBadge = qty === 0
-                        ? `<span class="px-2 py-0.5 rounded-full bg-coral-50 text-coral-600 text-[10px] font-extrabold">Rupture (0)</span>`
-                        : (qty <= 3
-                            ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-extrabold">Stock faible (${qty})</span>`
-                            : `<span class="px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 text-[10px] font-extrabold">En stock (${qty})</span>`);
+                        ? `<span class="px-2 py-0.5 rounded-full bg-coral-50 text-coral-600 text-[10px] font-extrabold">Rupture</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 text-[10px] font-extrabold">Disponible</span>`;
 
                     return `
                     <div class="bg-white rounded-2xl border-2 ${isSelected ? 'border-sage-600 bg-sage-50/35 shadow-sm' : (qty === 0 ? 'border-coral-200/80' : 'border-slate-200')} p-4 flex flex-col justify-between gap-3 transition">
@@ -7124,12 +7112,8 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                         </div>
 
                         <div class="flex items-center justify-between gap-2 bg-sand-50 px-3 py-2 rounded-xl border border-slate-200/80">
-                            <span class="text-[11px] font-bold text-slate-700">Quantité en stock :</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="adjustCmsProductStock(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-coral-50 hover:text-coral-600 font-extrabold text-sm flex items-center justify-center cursor-pointer">-</button>
-                                <input type="number" min="0" value="${qty}" data-stock-row="${rowIdx}" onkeydown="handleStockInputKeydown(event, ${rowIdx})" onchange="setCmsProductStockDirect(${p.id}, this.value)" class="w-16 py-1 rounded-lg border border-sage-300 bg-white text-center font-display font-extrabold text-xs text-sage-900">
-                                <button type="button" onclick="adjustCmsProductStock(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-sage-100 hover:text-sage-800 font-extrabold text-sm flex items-center justify-center cursor-pointer">+</button>
-                            </div>
+                            <span class="text-[11px] font-bold text-slate-700">Disponibilité :</span>
+                            <button type="button" onclick="toggleCmsProductAvailability(${p.id})" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold border cursor-pointer ${qty === 0 ? 'bg-coral-50 text-coral-600 border-coral-200' : 'bg-sage-50 text-sage-700 border-sage-200'}">${qty === 0 ? '🔴 Rupture' : '🟢 Disponible'}</button>
                         </div>
 
                         <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
@@ -7221,7 +7205,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 document.getElementById('editProdName').value = '';
                 document.getElementById('editProdPrice').value = '';
                 document.getElementById('editProdOldPrice').value = '';
-                document.getElementById('editProdStockQty').value = 10;
+                document.getElementById('editProdStockQty').value = '999';
                 document.getElementById('editProdBadge').value = '';
                 document.getElementById('editProdVolume').value = '50 ml';
                 document.getElementById('editProdBenefit').value = '';
@@ -8783,7 +8767,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
   const SUB_TABLE = 'product_submissions';
   const K_EXCEL = 'pt_np_excel_queue_v1';
   const XLSX_SRC = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-  const NP = { remote: [], loadState: 'idle', loadError: '', local: readLocal(), defaultStock: 5 };
+  const NP = { remote: [], loadState: 'idle', loadError: '', local: readLocal(), defaultStock: 999 };
 
   function readLocal() { try { const r = JSON.parse(localStorage.getItem(K_EXCEL) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
   function saveLocal() { try { localStorage.setItem(K_EXCEL, JSON.stringify(NP.local)); } catch (e) { /* quota */ } }
@@ -8860,8 +8844,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
           <button onclick="ptNpCopyLink('${esc(equipeUrl)}')" class="ml-auto px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-bold cursor-pointer">Copier</button>
         </div>
         <p class="text-[11px] text-slate-500">${state}</p>
-        <p class="text-[11px] text-slate-500">Excel : colonnes <b>Libellé</b> + <b>PPH / Prix</b> (prix de vente) + <b>PPC</b> (prix avant remise, facultatif) + <b>Stock</b> (facultatif). La marque = titre de la feuille. Stock par défaut si absent :
-          <input type="number" min="0" value="${NP.defaultStock}" onchange="ptNpSetDefaultStock(this.value)" class="w-16 px-2 py-1 border border-slate-200 rounded-lg text-xs"></p>
+        <p class="text-[11px] text-slate-500">Excel : colonnes <b>Libellé</b> + <b>PPH / Prix</b> (prix de vente) + <b>PPC</b> (prix avant remise, facultatif). La marque = titre de la feuille. Les produits importés sont « Disponibles ».</p>
       </div>`;
     if (!items.length) {
       html += `<div class="bg-white p-6 rounded-2xl border border-dashed border-slate-300 text-center text-sm text-slate-500">Aucun produit en attente. 🎉</div>`;
@@ -8886,7 +8869,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
               <input data-f="name" value="${esc(it.name)}" placeholder="Nom du produit" class="col-span-2 px-2.5 py-2 border border-slate-200 rounded-lg text-xs">
               <label class="text-[10px] font-bold text-slate-500">Prix de vente (DH)<input data-f="price" type="number" value="${esc(it.price)}" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"></label>
               <label class="text-[10px] font-bold text-slate-500">Prix barré (DH)<input data-f="oldPrice" type="number" value="${esc(it.oldPrice || '')}" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs"></label>
-              <label class="text-[10px] font-bold text-slate-500">Stock<input data-f="stock" type="number" min="0" value="${esc(it.stock)}" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs"></label>
+              <label class="text-[10px] font-bold text-slate-500">Disponibilité<select data-f="stock" class="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs"><option value="999" ${Number(it.stock) > 0 || it.stock == null ? 'selected' : ''}>🟢 Disponible</option><option value="0" ${Number(it.stock) === 0 ? 'selected' : ''}>🔴 Rupture</option></select></label>
               <div class="text-[10px] text-slate-500 self-end">${it.src === 'equipe' ? `📱 ${esc(it.addedBy || 'Équipe')}` : `📥 Excel${it.sheet ? ' · ' + esc(it.sheet) : ''}`}${it.date ? ' · ' + new Date(it.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</div>
             </div>
           </div>
@@ -8977,7 +8960,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
   window.ptNpMergeInto = (key, productId) => {
     const it = readCard(key); const p = SITE_DATA.products.find(x => x.id === productId);
     if (!it || !p) return;
-    if (!confirm(`Mettre à jour « ${p.brand} ${p.name} » avec : prix ${it.price} DH, stock ${it.stock}${it.imageUrl ? ', nouvelle photo' : ''} ?`)) return;
+    if (!confirm(`Mettre à jour « ${p.brand} ${p.name} » avec : prix ${it.price} DH${it.imageUrl ? ', nouvelle photo' : ''} ?`)) return;
     pushCmsUndoSnapshot();
     p.price = it.price; p.oldPrice = it.oldPrice || null;
     const pct = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;

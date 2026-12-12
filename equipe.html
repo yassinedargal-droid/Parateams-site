@@ -106,7 +106,7 @@
     </div>
 
     <div class="card">
-      <p class="step"><b>3</b> Prix et stock</p>
+      <p class="step"><b>3</b> Prix</p>
       <div class="row2">
         <div>
           <label for="fPrice">Prix de vente</label>
@@ -118,12 +118,6 @@
         </div>
       </div>
       <div class="warn" id="priceWarn"></div>
-      <label>Quantité en rayon</label>
-      <div class="stepper">
-        <button type="button" onclick="bump(-1)" aria-label="Moins">−</button>
-        <input id="fStock" type="number" inputmode="numeric" min="0" value="1">
-        <button type="button" onclick="bump(1)" aria-label="Plus">+</button>
-      </div>
     </div>
 
     <div class="card">
@@ -240,7 +234,7 @@ async function send() {
   const brand = $('fBrand').value.trim(), name = $('fName').value.trim();
   const price = parseFloat(String($('fPrice').value).replace(',', '.'));
   const oldP = parseFloat(String($('fOld').value).replace(',', '.'));
-  const stock = Math.max(0, parseInt($('fStock').value, 10) || 0);
+  const stock = 1;   // tous les produits sont disponibles par défaut (rupture gérée dans le CMS)
   if (!brand) return err('sendErr', 'Écris la marque (étape 2).');
   if (name.length < 3) return err('sendErr', 'Écris le nom du produit (étape 2).');
   if (!(price > 0)) return err('sendErr', 'Écris le prix de vente (étape 3).');
@@ -268,7 +262,7 @@ function again() {
   // On garde la marque (souvent plusieurs produits de la même marque à la suite)
   photoBlob = null; $('photoInput').value = '';
   $('photoBox').innerHTML = '<span class="big">📷</span><span>Prendre la photo</span><span style="font-size:12px;font-weight:600;color:#64748b">Produit bien de face, sur fond clair</span>';
-  ['fName', 'fPrice', 'fOld', 'fNote'].forEach(i => $(i).value = ''); $('fStock').value = 1; checkPrices();
+  ['fName', 'fPrice', 'fOld', 'fNote'].forEach(i => $(i).value = ''); checkPrices();
   show('Form'); renderHist();
 }
 function readHist() { try { return JSON.parse(localStorage.getItem(K_HIST) || '[]'); } catch (e) { return []; } }
@@ -276,7 +270,7 @@ function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '
 function renderHist() {
   const h = readHist();
   $('histCard').classList.toggle('hidden', !h.length);
-  $('hist').innerHTML = h.slice(0, 15).map(x => `<li>${x.img ? `<img src="${esc(x.img)}" alt="">` : '<span class="ph">📦</span>'}<div><div class="n">${esc(x.brand)} — ${esc(x.name)}</div><div class="m">${esc(x.price)} DH · stock ${esc(x.stock)} · ${new Date(x.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></li>`).join('');
+  $('hist').innerHTML = h.slice(0, 15).map(x => `<li>${x.img ? `<img src="${esc(x.img)}" alt="">` : '<span class="ph">📦</span>'}<div><div class="n">${esc(x.brand)} — ${esc(x.name)}</div><div class="m">${esc(x.price)} DH · ${new Date(x.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></li>`).join('');
 }
 
 if (!sb) { show('Login'); err('loginErr', "Problème de chargement. Vérifie la connexion internet puis recharge la page."); }
