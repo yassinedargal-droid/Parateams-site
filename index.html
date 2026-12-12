@@ -122,6 +122,11 @@
             .pt-hdr-actions>button.pt-hdr-cart{width:auto!important;padding:0 6px!important}
         }
         @media (max-width:349px){ .pt-hdr-logo-icon{display:none!important} }
+        /* --- Ordinateur : l'en-tête (logo, recherche, WhatsApp, panier + menu des rayons) reste visible en défilant --- */
+        @media (min-width:768px){
+            #mobileFixedTopWrapper{position:sticky!important;top:calc(-1 * var(--pt-topbar-h, 37px));z-index:45}
+            section[id], #catalogue, #productsGrid, #rayons-section, #whatsapp-express{scroll-margin-top:150px}
+        }
     </style>
     <script>
         /* Sécurité anti-image cassée : toute image qui échoue est remplacée par un visuel de secours */
@@ -4859,6 +4864,8 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
             const topWrapper = document.getElementById('mobileFixedTopWrapper');
             if (!topWrapper) return;
             document.body.style.paddingTop = window.innerWidth < 768 ? (topWrapper.offsetHeight + 'px') : '';
+            const bar = topWrapper.firstElementChild;   // barre noire du haut : elle seule défile sur ordinateur
+            if (bar) document.documentElement.style.setProperty('--pt-topbar-h', bar.offsetHeight + 'px');
         }
 
         function clearSearch() {
