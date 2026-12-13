@@ -125,7 +125,10 @@
         /* --- Ordinateur : l'en-tête (logo, recherche, WhatsApp, panier + menu des rayons) reste visible en défilant --- */
         @media (min-width:768px){
             #mobileFixedTopWrapper{position:sticky!important;top:calc(-1 * var(--pt-topbar-h, 37px));z-index:45}
-            section[id], #catalogue, #productsGrid, #rayons-section, #whatsapp-express{scroll-margin-top:150px}
+            section[id], #catalogue, #productsGrid, #rayons-section, #whatsapp-express{scroll-margin-top:100px}
+            /* en défilant : seule la partie blanche (logo, recherche, WhatsApp, panier) reste ; la barre verte disparaît */
+            #mobileFixedTopWrapper.pt-scrolled .pt-greenbar{display:none!important}
+            #mobileFixedTopWrapper.pt-scrolled{margin-bottom:var(--pt-green-h, 58px)}
         }
     </style>
     <script>
@@ -287,7 +290,7 @@
             </div>
 
             <!-- Barre de Navigation Verte (#5D9C2A) -->
-            <div class="bg-[#5D9C2A] text-white border-t border-sage-600/40">
+            <div class="pt-greenbar bg-[#5D9C2A] text-white border-t border-sage-600/40">
                 <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                     <nav class="flex items-center justify-between gap-2 py-1 sm:py-2" id="categoryNav">
                         <div id="topCategoryNavScroll" class="flex-1 min-w-0 overflow-x-auto no-scrollbar flex items-center gap-2 py-1 px-1">
@@ -7552,6 +7555,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
             ['cmsProductsList', 'cmsSlidesList', 'cmsOrdersList', 'cmsRayonsList', 'cmsPopupBox', 'welcomePopupBody', 'cmsScratchBox', 'scratchPopupBody', 'accountBody', 'cmsClientsBox', 'cmsLoyaltyBox', 'cmsNewProductsBox', 'cmsPhotoFinderBox'].forEach(id => { const el = docClone.querySelector('#' + id); if (el) el.innerHTML = ''; });
             // Script de mesure Cloudflare : ajouté par Cloudflare à chaque visite, jamais recopié dans le fichier (sinon compté deux fois)
             docClone.querySelectorAll('script[src*="cloudflareinsights.com"], script[data-cf-beacon]').forEach(el => el.remove());
+            docClone.querySelectorAll('.pt-scrolled').forEach(el => el.classList.remove('pt-scrolled'));
             const ghBtn = docClone.querySelector('#ghPublishBtn');
             if (ghBtn) { ghBtn.removeAttribute('disabled'); ghBtn.classList.remove('opacity-60'); }
             const ghSt = docClone.querySelector('#ghPublishStatus');
@@ -9636,4 +9640,22 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
 
 <script async="" data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_9D5EvRHP8JELEdnxgQrHwK8KAUM3" src="https://vercel.live/_next-live/feedback/feedback.js"></script><vercel-live-feedback data-react-aria-top-layer="true" style="position: absolute; top: 0px; left: 0px; z-index: 2147483647;"></vercel-live-feedback>
 <script async="" data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_GVPtrehZAjYHG8KrUYwNtErZtLjJ" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
+<script>
+(function(){
+  var W, G, on=false;
+  function upd(){
+    W = W || document.getElementById('mobileFixedTopWrapper');
+    G = G || document.querySelector('#mobileFixedTopWrapper .pt-greenbar');
+    if(!W || !G) return;
+    var desk = window.innerWidth >= 768, y = window.scrollY || 0;
+    var want = desk && (on ? y > 120 : y > 220);   // petite marge pour éviter le clignotement
+    if(want === on) return;
+    if(want) document.documentElement.style.setProperty('--pt-green-h', G.offsetHeight + 'px');
+    on = want; W.classList.toggle('pt-scrolled', on);
+  }
+  window.addEventListener('scroll', upd, {passive:true});
+  window.addEventListener('resize', upd);
+  upd();
+})();
+</script>
 </body></html>
