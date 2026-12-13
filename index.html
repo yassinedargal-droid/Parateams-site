@@ -127,9 +127,10 @@
             #mobileFixedTopWrapper{position:sticky!important;top:calc(-1 * var(--pt-topbar-h, 37px));z-index:45}
             section[id], #catalogue, #productsGrid, #rayons-section, #whatsapp-express{scroll-margin-top:100px}
             /* en défilant : seule la partie blanche (logo, recherche, WhatsApp, panier) reste ; la barre verte disparaît */
-            #mobileFixedTopWrapper.pt-scrolled .pt-greenbar{display:none!important}
             #mobileFixedTopWrapper.pt-scrolled{margin-bottom:var(--pt-green-h, 58px)}
         }
+        /* téléphone et ordinateur : en défilant, la barre verte des rayons se cache */
+        #mobileFixedTopWrapper.pt-scrolled .pt-greenbar{display:none!important}
     </style>
     <script>
         /* Sécurité anti-image cassée : toute image qui échoue est remplacée par un visuel de secours */
@@ -4866,7 +4867,9 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
         function syncMobileTopPadding() {
             const topWrapper = document.getElementById('mobileFixedTopWrapper');
             if (!topWrapper) return;
-            document.body.style.paddingTop = window.innerWidth < 768 ? (topWrapper.offsetHeight + 'px') : '';
+            // si la barre verte est cachée (défilement), on garde quand même sa place pour éviter que la page saute
+            const greenHidden = topWrapper.classList.contains('pt-scrolled') ? (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--pt-green-h')) || 0) : 0;
+            document.body.style.paddingTop = window.innerWidth < 768 ? ((topWrapper.offsetHeight + greenHidden) + 'px') : '';
             const bar = topWrapper.firstElementChild;   // barre noire du haut : elle seule défile sur ordinateur
             if (bar) document.documentElement.style.setProperty('--pt-topbar-h', bar.offsetHeight + 'px');
         }
@@ -9647,8 +9650,8 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
     W = W || document.getElementById('mobileFixedTopWrapper');
     G = G || document.querySelector('#mobileFixedTopWrapper .pt-greenbar');
     if(!W || !G) return;
-    var desk = window.innerWidth >= 768, y = window.scrollY || 0;
-    var want = desk && (on ? y > 120 : y > 220);   // petite marge pour éviter le clignotement
+    var y = window.scrollY || 0;
+    var want = on ? y > 120 : y > 220;   // petite marge pour éviter le clignotement
     if(want === on) return;
     if(want) document.documentElement.style.setProperty('--pt-green-h', G.offsetHeight + 'px');
     on = want; W.classList.toggle('pt-scrolled', on);
