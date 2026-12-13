@@ -19,7 +19,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Parateams","url":"https://www.parateams.com/","inLanguage":"fr-MA","potentialAction":{"@type":"SearchAction","target":"https://www.parateams.com/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Parateams — Team Medical Service","url":"https://www.parateams.com/","image":"https://www.parateams.com/og-image.png","areaServed":"MA","address":{"@type":"PostalAddress","addressLocality":"Casablanca","addressCountry":"MA"}}</script>
     <!-- Styles Tailwind compilés (plus de CDN) -->
-    <link rel="stylesheet" href="/css/site.min.css?v=435db5d5">
+    <link rel="stylesheet" href="/css/site.min.css?v=ef97d9e0">
     <!-- Police Inter et Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -2586,6 +2586,7 @@ Patente : ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Pixel Meta (ID numérique)</label>
                                     <input type="text" id="setMetaPixelId" placeholder="123456789012345" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                    <p class="text-[11px] text-slate-500 mt-1 leading-snug">Tout est prêt : colle l'identifiant (15–16 chiffres), clique « Enregistrer » puis « Publier ». Événements envoyés : visite, fiche produit, ajout au panier, début de commande, contact WhatsApp, achat.</p>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Adresse du site (pour le plan du site)</label>
@@ -3162,10 +3163,34 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                 if (typeof window.fbq === 'function') fbq('track', type === 'view_item' ? 'ViewContent' : 'AddToCart', { content_ids: [String(prod.id)], content_name: prod.name, content_type: 'product', value: prod.price, currency: 'MAD' });
             } catch (e) { /* ignore */ }
         }
+        // Début de commande (formulaire du panier ouvert, ou commande d'un produit via WhatsApp)
+        function trackBeginCheckout(items, total, eventId) {
+            try {
+                if (window.__ptLastCheckout === eventId) return; window.__ptLastCheckout = eventId;
+                if (typeof window.gtag === 'function') gtag('event', 'begin_checkout', { currency: 'MAD', value: total, items: items.map(i => ({ item_id: String(i.id), item_name: i.name, price: i.price, quantity: i.qty || 1 })) });
+                if (typeof window.fbq === 'function') fbq('track', 'InitiateCheckout', { value: total, currency: 'MAD', content_ids: items.map(i => String(i.id)), content_type: 'product', num_items: items.reduce((n, i) => n + (i.qty || 1), 0) }, { eventID: eventId });
+            } catch (e) { /* ignore */ }
+        }
+        // Prise de contact WhatsApp (bouton WhatsApp, WhatsApp Express, conseil…)
+        function trackContact(where) {
+            try {
+                const now = Date.now(); if (window.__ptLastContact && now - window.__ptLastContact < 1500) return; window.__ptLastContact = now;
+                if (typeof window.gtag === 'function') gtag('event', 'contact', { method: 'whatsapp', location: where || '' });
+                if (typeof window.fbq === 'function') fbq('track', 'Contact', { content_name: where || 'WhatsApp' });
+            } catch (e) { /* ignore */ }
+        }
+        document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]'); if (a) trackContact('lien WhatsApp'); }, true);
+        function ptTrackCartCheckout() {
+            try {
+                const items = (state.cart || []).map(c => { const p = SITE_DATA.products.find(x => x.id === (c.id ?? c.productId)) || {}; return { id: p.id ?? c.id, name: p.name || c.name, price: Number(p.price ?? c.price) || 0, qty: Number(c.qty || c.quantity || 1) }; });
+                const total = items.reduce((n, i) => n + i.price * i.qty, 0);
+                trackBeginCheckout(items, total, 'chk-' + Date.now().toString(36));
+            } catch (e) { /* ignore */ }
+        }
         function trackPurchase(order) {
             try {
                 if (typeof window.gtag === 'function') gtag('event', 'purchase', { transaction_id: order.id, value: order.total, shipping: order.shipping, currency: 'MAD', items: order.items.map(i => ({ item_id: String(i.id), item_name: i.name, item_brand: i.brand, price: i.price, quantity: i.qty })) });
-                if (typeof window.fbq === 'function') fbq('track', 'Purchase', { value: order.total, currency: 'MAD', content_ids: order.items.map(i => String(i.id)), content_type: 'product', num_items: order.items.reduce((n, i) => n + i.qty, 0) });
+                if (typeof window.fbq === 'function') fbq('track', 'Purchase', { value: order.total, currency: 'MAD', content_ids: order.items.map(i => String(i.id)), content_type: 'product', num_items: order.items.reduce((n, i) => n + i.qty, 0) }, { eventID: String(order.id) });
             } catch (e) { /* ignore */ }
         }
 
@@ -6103,7 +6128,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
                     <div class="flex justify-between text-slate-500 text-xs"><span>Livraison (${escapeHtmlAttr(state.selectedCity)})</span><span>${shippingCost === 0 ? '<strong class="text-sage-700">Offerte</strong>' : shippingCost + ' DH'}</span></div>
                     <div class="flex justify-between items-baseline"><span class="font-semibold text-slate-700">Total panier</span><span class="font-display text-2xl font-extrabold text-sage-900">${P.total} DH</span></div>
                 </div>
-                <button onclick="state.checkoutStep='form'; renderCart();" class="w-full py-3.5 rounded-full bg-sage-700 hover:bg-sage-800 text-white font-semibold text-sm shadow-md cursor-pointer">Commander en 1 étape →</button>
+                <button onclick="state.checkoutStep='form'; renderCart(); ptTrackCartCheckout();" class="w-full py-3.5 rounded-full bg-sage-700 hover:bg-sage-800 text-white font-semibold text-sm shadow-md cursor-pointer">Commander en 1 étape →</button>
                 <button onclick="sendCartToWhatsApp()" class="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white font-bold text-xs sm:text-sm cursor-pointer">Valider ma commande via WhatsApp</button>
             `;
         }
@@ -6273,6 +6298,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
 
         function openWhatsAppDirect(messageText) {
             const phone = ptRealWhatsapp() || '212601216868';
+            trackContact('WhatsApp');
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`, '_blank', 'noopener,noreferrer');
         }
 
@@ -6288,7 +6314,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
             };
             insertOrderRemote(order).then(() => { if (typeof isCmsAuthenticated !== 'undefined' && isCmsAuthenticated) fetchOrders(); })
                 .catch(err => { const q = readPendingOrders(); q.push(order); writePendingOrders(q); console.warn('Commande WhatsApp non enregistrée', err); });
-            try { trackPurchase(order); } catch (e) { /* ignore */ }
+            try { trackBeginCheckout(order.items, order.total, String(order.id)); } catch (e) { /* ignore */ }
             const msg = `Bonjour ${SITE_DATA.settings.brandName} 👋,\nJe souhaite commander ce soin :\n• ${p.brand} — ${p.name}${p.volume && !String(p.name).toLowerCase().replace(/\s/g, '').includes(String(p.volume).toLowerCase().replace(/\s/g, '')) ? ' (' + p.volume + ')' : ''}\n• Prix : ${p.price} DH\n• Ville : ${state.selectedCity || ''}\nRéf. ${order.id}`;
             openWhatsAppDirect(msg);
         }
