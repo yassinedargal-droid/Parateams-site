@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth" style="--pt-topbar-h: 37px;"><head>
+<html lang="fr" class="scroll-smooth" style="--pt-topbar-h: 37px; --pt-green-h: 58px;"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parateams — Team Medical Service | Parapharmacie en Ligne au Maroc</title>
@@ -290,7 +290,7 @@
 
                 <!-- Piste des Slides (Injectée dynamiquement depuis SITE_DATA.slides) -->
                 <div id="heroSlidesTrack" class="relative min-h-[435px] sm:min-h-[470px] lg:min-h-[500px] w-full">
-                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 pointer-events-none z-0 flex items-center overflow-hidden" data-index="0">
+                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out flex items-center overflow-hidden opacity-100 z-10" data-index="0">
                     <div class="absolute inset-0" style="background:linear-gradient(120deg,#1D330C 0%,#3E6B1B 100%)"></div>
                     <div class="relative w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-4 px-5 sm:pl-12 lg:pl-14 sm:pr-10 lg:pr-0 pt-5 pb-14 lg:py-10">
                         
@@ -313,7 +313,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 pointer-events-none z-0 flex items-center overflow-hidden" data-index="1">
+                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out flex items-center overflow-hidden opacity-0 pointer-events-none z-0" data-index="1">
                     <div class="absolute inset-0" style="background:transparent"></div>
                     <div class="relative w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-4 px-5 sm:pl-12 lg:pl-14 sm:pr-10 lg:pr-0 pt-5 pb-14 lg:py-10">
                         
@@ -339,7 +339,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 pointer-events-none z-0 flex items-center overflow-hidden" data-index="2">
+                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out flex items-center overflow-hidden opacity-0 pointer-events-none z-0" data-index="2">
                     <div class="absolute inset-0" style="background:transparent"></div>
                     <div class="relative w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-4 px-5 sm:pl-12 lg:pl-14 sm:pr-10 lg:pr-0 pt-5 pb-14 lg:py-10">
                         
@@ -365,7 +365,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 pointer-events-none z-0 flex items-center overflow-hidden" data-index="3">
+                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out flex items-center overflow-hidden opacity-0 pointer-events-none z-0" data-index="3">
                     <div class="absolute inset-0" style="background:linear-gradient(120deg,#7C2D12 0%,#E06D53 100%)"></div>
                     <div class="relative w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-4 px-5 sm:pl-12 lg:pl-14 sm:pr-10 lg:pr-0 pt-5 pb-14 lg:py-10">
                         
@@ -391,7 +391,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 pointer-events-none z-0 flex items-center overflow-hidden" data-index="4">
+                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out flex items-center overflow-hidden opacity-0 pointer-events-none z-0" data-index="4">
                     <div class="absolute inset-0" style="background:linear-gradient(120deg,#3B0764 0%,#9D174D 100%)"></div>
                     <div class="relative w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-4 px-5 sm:pl-12 lg:pl-14 sm:pr-10 lg:pr-0 pt-5 pb-14 lg:py-10">
                         
@@ -417,7 +417,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out opacity-100 z-10 flex items-center overflow-hidden" data-index="5">
+                <div class="hero-slide absolute inset-0 transition-opacity duration-500 ease-in-out flex items-center overflow-hidden opacity-0 pointer-events-none z-0" data-index="5">
                     <div class="absolute inset-0" style="background:linear-gradient(120deg,#1D330C 0%,#3E6B1B 100%)"></div>
                     <div class="relative w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-4 px-5 sm:pl-12 lg:pl-14 sm:pr-10 lg:pr-0 pt-5 pb-14 lg:py-10">
                         
@@ -447,17 +447,17 @@
                 <!-- Barre inférieure minimaliste -->
                 <div class="absolute bottom-3.5 sm:bottom-6 inset-x-0 z-20 px-5 sm:px-12 lg:px-14 flex items-center justify-between pointer-events-none">
                     <div id="heroDotsContainer" class="flex items-center gap-2 pointer-events-auto" role="tablist" aria-label="Navigation des diapositives">
-                <button onclick="goToHeroSlide(0)" aria-label="Bannière 1" class="hero-dot h-2 w-3 bg-white/35 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer"></button>
+                <button onclick="goToHeroSlide(0)" aria-label="Bannière 1" class="hero-dot h-2 rounded-full transition-all duration-300 cursor-pointer active w-9 sm:w-10 bg-white"></button>
             
-                <button onclick="goToHeroSlide(1)" aria-label="Bannière 2" class="hero-dot h-2 w-3 bg-white/35 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer"></button>
+                <button onclick="goToHeroSlide(1)" aria-label="Bannière 2" class="hero-dot h-2 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer w-3 bg-white/35"></button>
             
-                <button onclick="goToHeroSlide(2)" aria-label="Bannière 3" class="hero-dot h-2 w-3 bg-white/35 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer"></button>
+                <button onclick="goToHeroSlide(2)" aria-label="Bannière 3" class="hero-dot h-2 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer w-3 bg-white/35"></button>
             
-                <button onclick="goToHeroSlide(3)" aria-label="Bannière 4" class="hero-dot h-2 w-3 bg-white/35 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer"></button>
+                <button onclick="goToHeroSlide(3)" aria-label="Bannière 4" class="hero-dot h-2 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer w-3 bg-white/35"></button>
             
-                <button onclick="goToHeroSlide(4)" aria-label="Bannière 5" class="hero-dot h-2 w-3 bg-white/35 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer"></button>
+                <button onclick="goToHeroSlide(4)" aria-label="Bannière 5" class="hero-dot h-2 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer w-3 bg-white/35"></button>
             
-                <button onclick="goToHeroSlide(5)" aria-label="Bannière 6" class="hero-dot active h-2 w-9 sm:w-10 bg-white rounded-full transition-all duration-300 cursor-pointer"></button>
+                <button onclick="goToHeroSlide(5)" aria-label="Bannière 6" class="hero-dot h-2 hover:bg-white/60 rounded-full transition-all duration-300 cursor-pointer w-3 bg-white/35"></button>
             </div>
 
                     <div class="flex items-center gap-2 pointer-events-auto">
@@ -2101,7 +2101,7 @@
                             <button type="button" id="cmsUndoBtn" onclick="undoCmsAction()" title="Annuler la dernière modification (Ctrl+Z)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-xs font-bold transition cursor-pointer flex items-center gap-1">
                                 <span>↩️</span>
                                 <span>Annuler (Ctrl+Z)</span>
-                                <span id="cmsUndoCountBadge" class="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0D1310] text-[10px] font-extrabold">1</span>
+                                <span id="cmsUndoCountBadge" class="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0D1310] text-[10px] font-extrabold">2</span>
                             </button>
                             <button type="button" id="cmsRedoBtn" onclick="redoCmsAction()" title="Rétablir la modification annulée (Ctrl+Y)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-xs font-bold transition cursor-pointer flex items-center gap-1" disabled="">
                                 <span>↪️</span>
@@ -2137,7 +2137,7 @@
                     <button onclick="switchCmsTab('clients')" data-cmstab="clients" class="cms-tab-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
                         👥 Clients (<span id="cmsTabClientCount">1</span>)
                     </button>
-                    <button onclick="switchCmsTab('newprod')" data-cmstab="newprod" class="cms-tab-btn px-4 py-2 rounded-xl hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-sage-700 text-white">
+                    <button onclick="switchCmsTab('newprod')" data-cmstab="newprod" class="cms-tab-btn px-4 py-2 rounded-xl hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-slate-100 text-slate-700">
                         🆕 Nouveaux produits &amp; photos<span id="cmsTabNewProdCount" class="hidden ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-[#0D1310] text-[10px] font-extrabold">0</span>
                     </button>
                     <button onclick="switchCmsTab('slides')" data-cmstab="slides" class="cms-tab-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
@@ -2155,7 +2155,7 @@
                     <button onclick="switchCmsTab('settings')" data-cmstab="settings" class="cms-tab-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
                         🏪 Boutique, WhatsApp &amp; Livraison
                     </button>
-                    <button onclick="switchCmsTab('github')" data-cmstab="github" class="cms-tab-btn px-4 py-2 rounded-xl hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-slate-100 text-slate-700">
+                    <button onclick="switchCmsTab('github')" data-cmstab="github" class="cms-tab-btn px-4 py-2 rounded-xl hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-sage-700 text-white">
                         🚀 Publication GitHub &amp; Sauvegarde
                     </button>
                 </div>
@@ -2354,7 +2354,7 @@
                 <!-- ONGLET 1B : IMPORT EN MASSE & EXTRACTION DEPUIS UN AUTRE SITE WEB -->
                 <!-- ONGLET 2 : CARROUSEL / BANNIÈRES HERO -->
                 <!-- ONGLET : NOUVEAUX PRODUITS (équipe + import Excel) -->
-                <div id="cmsPanel-newprod" class="cms-panel space-y-4">
+                <div id="cmsPanel-newprod" class="cms-panel space-y-4 hidden">
                     <div id="cmsPhotoFinderBox" class="space-y-3"></div>
                     <div id="cmsNewProductsBox" class="space-y-4"></div>
                 </div>
@@ -2612,7 +2612,7 @@ Patente : ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text
                 </div>
 
                 <!-- ONGLET 5 : PUBLICATION DIRECTE SUR GITHUB & SAUVEGARDE JSON -->
-                <div id="cmsPanel-github" class="cms-panel space-y-5 hidden">
+                <div id="cmsPanel-github" class="cms-panel space-y-5">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <!-- Connexion API GitHub pour publication en 1 clic -->
                         <div class="lg:col-span-7 bg-white p-5 sm:p-7 rounded-3xl border border-slate-200 space-y-4">
@@ -2784,9 +2784,9 @@ Patente : ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text
     </div>
 
     <!-- NOTIFICATION TOAST -->
-    <div id="toastNotification" class="fixed top-24 right-4 z-[80] items-center gap-2.5 px-4 py-3 rounded-2xl bg-sage-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-white/10 flex">
+    <div id="toastNotification" class="fixed top-24 right-4 z-[80] items-center gap-2.5 px-4 py-3 rounded-2xl bg-sage-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-white/10 hidden">
         <span class="w-2 h-2 rounded-full bg-sage-400"></span>
-        <span id="toastMessage">🚀 Publication automatique du site…</span>
+        <span id="toastMessage">Site publié avec succès sur GitHub &amp; Cloudflare !</span>
     </div>
 
     <!-- WIDGET FLOTTANT WHATSAPP DERMO-CONSEIL -->
