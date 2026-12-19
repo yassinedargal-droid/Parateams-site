@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth" style="--pt-topbar-h: 37px; --pt-green-h: 58px;"><head>
+<html lang="fr" class="scroll-smooth" style="--pt-topbar-h: 0px; --pt-green-h: 58px;"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parateams — Team Medical Service | Parapharmacie en Ligne au Maroc</title>
@@ -136,7 +136,7 @@
     <!-- ENVELOPPE FIXE EN HAUT SUR MOBILE (BARRE ANNONCE + EN-TÊTE + RAYONS) & STICKY SUR DESKTOP -->
     <div id="mobileFixedTopWrapper" class="fixed md:static top-0 inset-x-0 z-40 bg-white shadow-sm">
         <!-- 1. BARRE SUPÉRIEURE DE RÉASSURANCE SOMBRE (#0D1310) -->
-        <div class="bg-[#0D1310] text-white text-[11px] sm:text-[13px] py-1.5 sm:py-2 px-3 sm:px-4 text-center font-medium tracking-wide border-b border-white/10">
+        <div style="display:none" class="bg-[#0D1310] text-white text-[11px] sm:text-[13px] py-1.5 sm:py-2 px-3 sm:px-4 text-center font-medium tracking-wide border-b border-white/10">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1">
                 <span class="inline-flex items-center gap-1 font-semibold text-amber-300" style="display:none">
                     ⭐ <span id="topRatingText"></span> <span class="hidden sm:inline">Avis Google</span>
@@ -7627,6 +7627,7 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
             ['cmsProductsList', 'cmsSlidesList', 'cmsOrdersList', 'cmsRayonsList', 'cmsPopupBox', 'welcomePopupBody', 'cmsScratchBox', 'scratchPopupBody', 'accountBody', 'cmsClientsBox', 'cmsLoyaltyBox', 'cmsNewProductsBox', 'cmsPhotoFinderBox'].forEach(id => { const el = docClone.querySelector('#' + id); if (el) el.innerHTML = ''; });
             // Script de mesure Cloudflare : ajouté par Cloudflare à chaque visite, jamais recopié dans le fichier (sinon compté deux fois)
             docClone.querySelectorAll('script[src*="cloudflareinsights.com"], script[data-cf-beacon]').forEach(el => el.remove());
+            docClone.querySelectorAll('script[src*="vercel.live"], vercel-live-feedback').forEach(el => el.remove());
             docClone.querySelectorAll('.pt-scrolled').forEach(el => el.classList.remove('pt-scrolled'));
             docClone.querySelectorAll('style').forEach(st => { if (/^\s*\*,\s*:?:(?:after|before),\s*:?:(?:after|before)\{--tw-border-spacing-x/.test(st.textContent || '')) st.remove(); });
             docClone.querySelectorAll('script[src*="cdn.tailwindcss.com"]').forEach(el => el.remove());
@@ -9714,8 +9715,6 @@ footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:12px;color
 
 
 
-<script async="" data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_9D5EvRHP8JELEdnxgQrHwK8KAUM3" src="https://vercel.live/_next-live/feedback/feedback.js"></script><vercel-live-feedback data-react-aria-top-layer="true" style="position: absolute; top: 0px; left: 0px; z-index: 2147483647;"></vercel-live-feedback>
-<script async="" data-explicit-opt-in="true" data-cookie-opt-in="true" data-deployment-id="dpl_GVPtrehZAjYHG8KrUYwNtErZtLjJ" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
 <script>
 (function(){
   var W, G, on=false;
